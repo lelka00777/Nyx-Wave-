@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nyx Wave — Global Radio Stream</title>
+    <style>
+        :root {
+            --bg: #040811;
+            --card: rgba(10, 17, 29, 0.68);
+            --card-hover: rgba(18, 29, 48, 0.84);
+            --text: #e6edf3;
+            --text-muted: #8b949e;
+            --accent: #58a6ff;
+            --accent-glow: rgba(88, 166, 255, 0.25);
+            --border: rgba(56, 74, 102, 0.55);
+            --genre-lofi: #a78bfa;
+            --genre-jazz: #f0b45a;
+            --genre-electronic: #38bdf8;
+            --genre-synth: #e879f9;
+            --genre-rock: #fb7185;
+            --genre-indie: #4ade80;
+            --genre-reggae: #facc15;
+
+            /* Цвета лучей сияния */
+            --beam-left: #2ed573;
+            --beam-mid: #22d3ee;
+            --beam-right: #3b82f6;
+            --aurora-boost: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding-bottom: 100px;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        header,
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Анимационный canvas-бэкграунд в стиле "Радиоволна" */
+        #aurora-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
+        }
+
+        header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            background: rgba(46, 160, 67, 0.15);
+            color: #3fb950;
+            border: 1px solid rgba(46, 160, 67, 0.4);
+            backdrop-filter: blur(8px);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .filter-btn {
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            color: var(--text);
+            border-color: var(--text-muted);
+        }
+
+        .filter-btn.active { background:var(--genre-color, var(--accent)); color:#0d1117; border-color:var(--genre-color, var(--accent)); font-weight:700; }
+        .filter-btn[data-genre="Lo-Fi & Chill"] { --genre-color:var(--genre-lofi); }
+        .filter-btn[data-genre="Jazz"] { --genre-color:var(--genre-jazz); }
+        .filter-btn[data-genre="Electronic"] { --genre-color:var(--genre-electronic); }
+        .filter-btn[data-genre="Synthwave"] { --genre-color:var(--genre-synth); }
+        .filter-btn[data-genre="Rock & Indie"] { --genre-color:var(--genre-rock); }
+        .filter-btn[data-genre="Indie & Alternative"] { --genre-color:var(--genre-indie); }
+        .filter-btn[data-genre="Reggae & Female Vocals"] { --genre-color:var(--genre-reggae); }
+        .filter-btn[data-genre="favorites"] { --genre-color:#f0b45a; }
+        .filter-btn[data-genre]:not(.active) { color:var(--genre-color, var(--text-muted)); border-color:color-mix(in srgb, var(--genre-color, var(--border)) 32%, var(--border)); }
+        .genre-chip { display:inline-flex; width:fit-content; margin-top:.45rem; padding:.16rem .48rem; border-radius:5px; font-size:.72rem; font-weight:700; letter-spacing:.02em; color:var(--genre-color); background:color-mix(in srgb, var(--genre-color) 13%, transparent); border:1px solid color-mix(in srgb, var(--genre-color) 35%, transparent); }
+        .station-card[data-genre="Lo-Fi & Chill"] { --genre-color:var(--genre-lofi); }
+        .station-card[data-genre="Jazz"] { --genre-color:var(--genre-jazz); }
+        .station-card[data-genre="Electronic"] { --genre-color:var(--genre-electronic); }
+        .station-card[data-genre="Synthwave"] { --genre-color:var(--genre-synth); }
+        .station-card[data-genre="Rock & Indie"] { --genre-color:var(--genre-rock); }
+        .station-card[data-genre="Indie & Alternative"] { --genre-color:var(--genre-indie); }
+        .station-card[data-genre="Reggae & Female Vocals"] { --genre-color:var(--genre-reggae); }
+
+        .toolbar { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; margin-bottom:1.25rem; }
+        .search-input { flex:1; min-width:220px; background:var(--card); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:.7rem .9rem; font-size:.95rem; }
+        .voice-btn, .transport-btn { background:var(--card); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--text); border:1px solid var(--border); border-radius:9px; padding:.65rem .85rem; cursor:pointer; }
+        .voice-btn { position:relative; transition:all .18s ease; min-width:42px; min-height:42px; font-size:1.05rem; }
+        .voice-btn.listening { border-color:#3fb950; color:#3fb950; background:rgba(63,185,80,.14); box-shadow:0 0 0 3px rgba(63,185,80,.12), 0 0 18px rgba(63,185,80,.35); animation:micPulse 1.4s ease-in-out infinite; }
+        .voice-btn.starting { border-color:#f0b45a; color:#f0b45a; background:rgba(240,180,90,.12); }
+        .voice-btn.error { border-color:#f85149; color:#ff7b72; }
+        @keyframes micPulse { 50% { box-shadow:0 0 0 6px rgba(63,185,80,.07), 0 0 22px rgba(63,185,80,.48); } }
+        .voice-btn:disabled { opacity:.45; cursor:not-allowed; }
+        .voice-help { color:var(--text-muted); font-size:.72rem; margin-top:.15rem; }
+        .mic-permission-help { margin-top:.55rem; padding:.7rem .8rem; max-width:620px; border:1px solid var(--border); border-radius:9px; background:var(--card); color:var(--text); font-size:.8rem; line-height:1.5; }
+        .mic-permission-help summary { cursor:pointer; font-weight:600; color:var(--text); }
+        .mic-permission-help ol { margin:.55rem 0; padding-left:1.35rem; }
+        .mic-permission-help p { margin:.45rem 0 0; color:var(--text-muted); }
+        .vol-label { font-size:.8rem; color:var(--text-muted); }
+        .player-inner { align-items:center; }
+        .now-playing { flex:1; min-width:0; }
+        .track-info { min-width:0; }
+        .track-info h4, .track-info p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .station-card {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .station-card:hover {
+            transform: translateY(-2px);
+            background: var(--card-hover);
+            border-color: var(--text-muted);
+        }
+
+        .station-card.playing {
+            border-color: var(--genre-color, var(--accent));
+            box-shadow: 0 0 22px color-mix(in srgb, var(--genre-color, var(--accent)) 28%, transparent);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .country-tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+            background: rgba(88, 166, 255, 0.1);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .bitrate {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        .station-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .station-genre {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .favorite-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: #f2cc60;
+            border-radius: 7px;
+            min-width: 32px;
+            height: 28px;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .favorite-btn:hover { background: rgba(242, 204, 96, .12); }
+        .station-link {
+            display: inline-block;
+            margin-top: .65rem;
+            color: var(--accent);
+            font-size: .82rem;
+            text-decoration: none;
+        }
+        .station-link:hover { text-decoration: underline; }
+
+        /* Player Bar */
+        .player-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(8, 13, 23, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            z-index: 100;
+        }
+
+        .player-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .now-playing {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 200px;
+        }
+
+        .play-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: none;
+            color: #0d1117;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s;
+            flex-shrink: 0;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.06);
+        }
+
+        .track-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .track-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        input[type="range"] {
+            accent-color: var(--accent);
+            width: 100px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .player-inner { gap:.5rem; flex-wrap:wrap; }
+            .volume-control { display:flex; gap:.3rem; }
+            .volume-control input[type="range"], .vol-label { display:none; }
+            .transport-btn { padding:.55rem .6rem; }
+            .player-bar { padding:.65rem .7rem; }
+            .player-inner { align-items:center; }
+            .now-playing { gap:.55rem; }
+            .play-btn { width:40px; height:40px; }
+            .track-info h4 { max-width:42vw; font-size:.82rem; }
+            .track-info p { max-width:42vw; font-size:.68rem; }
+            .voice-btn { min-width:38px; min-height:38px; padding:.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="aurora-canvas" aria-hidden="true"></canvas>
+
+<header>
+    <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="2"></circle>
+            <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"></path>
+        </svg>
+        Nyx<span>Wave</span>
+    </div>
+    <div class="status-badge">● Live Stream Node</div>
+</header>
+
+<div class="container">
+    <div class="filters" id="filters">
+        <button class="filter-btn active" data-genre="all">All Stations</button>
+        <button class="filter-btn" data-genre="Lo-Fi & Chill">Lo-Fi & Chill</button>
+        <button class="filter-btn" data-genre="Jazz">Jazz</button>
+        <button class="filter-btn" data-genre="Electronic">Electronic</button>
+        <button class="filter-btn" data-genre="Synthwave">Synthwave</button>
+        <button class="filter-btn" data-genre="Rock & Indie">Rock & Indie</button>
+        <button class="filter-btn" data-genre="Indie & Alternative">Indie & Alternative</button>
+        <button class="filter-btn" data-genre="Reggae & Female Vocals">Reggae & Female Vocals</button>
+        <button class="filter-btn" data-genre="favorites">★ Favorites</button>
+    </div>
+    <div class="toolbar">
+        <input class="search-input" id="station-search" type="search" placeholder="Search stations, countries or genres…" aria-label="Search stations">
+    </div>
+
+    <div class="grid" id="station-grid"></div>
+</div>
+
+<div class="player-bar">
+    <div class="player-inner">
+        <div class="now-playing">
+            <button class="play-btn" id="main-play-btn" title="Play / Pause" aria-label="Play or pause">▶</button>
+            <div class="track-info">
+                <h4 id="current-name">Select a station</h4>
+                <p id="current-meta">Choose a station with a direct stream</p>
+                <p id="voice-status" class="voice-help" aria-live="polite">Микрофон выключен · Нажми 🎙, чтобы сказать команду</p>
+                <details id="mic-permission-help" class="mic-permission-help" hidden>
+                    <summary>Как разрешить доступ к микрофону</summary>
+                    <ol>
+                        <li>Нажми на значок слева от адреса сайта (замок или значок настроек).</li>
+                        <li>Открой <b>Настройки сайта</b> и найди пункт <b>Микрофон</b>.</li>
+                        <li>Выбери <b>Разрешить</b> и, если предложено, нужный микрофон.</li>
+                        <li>Обнови страницу Nyx Wave и снова нажми 🎙.</li>
+                    </ol>
+                    <p><b>Если не помогло:</b> проверь, что микрофон разрешён для браузера в настройках конфиденциальности Windows, macOS, Android или iOS, и что его не использует другое приложение.</p>
+                    <p>В Chrome или Edge путь обычно такой: значок слева от адреса → Настройки сайта → Микрофон → Разрешить.</p>
+                </details>
+            </div>
+        </div>
+        <div class="volume-control">
+            <button class="transport-btn" id="prev-station" title="Previous playable station" aria-label="Previous station">⏮</button>
+            <button class="transport-btn" id="next-station" title="Next playable station" aria-label="Next station">⏭</button>
+            <button class="transport-btn" id="volume-down" title="Volume down" aria-label="Volume down">−</button>
+            <span class="vol-label">VOL</span>
+            <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
+            <button class="transport-btn" id="volume-up" title="Volume up" aria-label="Volume up">+</button>
+            <button class="voice-btn" id="voice-btn" type="button" title="Включить голосовое управление" aria-label="Включить голосовое управление" aria-pressed="false">🎙</button>
+        </div>
+    </div>
+</div>
+
+<audio id="audio-player" preload="none" crossorigin="anonymous"></audio>
+
+<script>
+    const stations = [
+        {
+            id: 1,
+            name: "Groove Salad",
+            country: "USA",
+            genre: "Lo-Fi & Chill",
+            bitrate: "128 kbps",
+            url: "https://ice1.somafm.com/groovesalad-128-mp3"
+        },
+        {
+            id: 2,
+            name: "Drone Zone",
+            country: "USA",
+            genre: "Lo-Fi & Chill",
+            bitrate: "128 kbps",
+            url: "https://ice1.somafm.com/dronezone-128-mp3"
+        },
+        {
+            id: 3,
+            name: "TSF Jazz Paris",
+            country: "France",
+            genre: "Jazz",
+            bitrate: "128 kbps",
+            url: "https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3"
+        },
+        {
+            id: 4,
+            name: "Swiss Jazz",
+            country: "Switzerland",
+            genre: "Jazz",
+            bitrate: "128 kbps",
+            url: "https://stream.srg-ssr.ch/m/rsj/mp3_128"
+        },
+        {
+            id: 5,
+            name: "Nightride FM",
+            country: "Germany",
+            genre: "Synthwave",
+            bitrate: "192 kbps",
+            url: "https://stream.nightride.fm/nightride.m4a"
+        },
+        {
+            id: 6,
+            name: "Datawave FM",
+            country: "Netherlands",
+            genre: "Synthwave",
+            bitrate: "192 kbps",
+            url: "https://stream.nightride.fm/datawave.m4a"
+        },
+        {
+            id: 7,
+            name: "DEF CON Radio",
+            country: "USA",
+            genre: "Electronic",
+            bitrate: "128 kbps",
+            url: "https://ice1.somafm.com/defcon-128-mp3"
+        },
+        {
+            id: 8,
+            name: "Radio Paradise Main",
+            country: "USA",
+            genre: "Rock & Indie",
+            bitrate: "192 kbps",
+            url: "https://stream.radioparadise.com/mp3-192"
+        },
+        {
+            id: 9,
+            name: "Indie Pop Rocks!",
+            country: "USA",
+            genre: "Indie & Alternative",
+            bitrate: "128 kbps",
+            url: "https://ice1.somafm.com/indiepop-128-mp3"
+        },
+        {
+            id: 10,
+            name: "Rastafari JAMS",
+            country: "USA",
+            genre: "Reggae & Female Vocals",
+            bitrate: "Web player",
+            website: "https://rastafarijams.vibepreview.com/listen-live",
+            note: "Roots reggae; Wednesdays feature Empresses of Reggae"
+        },
+        {
+            id: 11,
+            name: "Koolout Radio",
+            country: "USA",
+            genre: "Reggae & Female Vocals",
+            bitrate: "Web player",
+            website: "https://kooloutradio.com/",
+            note: "Reggae, Soca & Calypso; features female reggae artists"
+        },
+        {
+            id: 12,
+            name: "Reggae on the Radio",
+            country: "Caribbean",
+            genre: "Reggae & Female Vocals",
+            bitrate: "Web player",
+            website: "https://reggaeontheradio.com/",
+            note: "24/7 reggae; includes female-hosted shows and Lovers Rock"
+        },
+        {
+            id: 13,
+            name: "NTS Radio — Channel 1",
+            country: "UK",
+            genre: "Indie & Alternative",
+            bitrate: "Live stream",
+            url: "https://stream-relay-geo.ntslive.net/stream?client=direct",
+            website: "https://www.nts.live/",
+            note: "Underground indie, alternative and experimental selections"
+        },
+        {
+            id: 14,
+            name: "KEXP",
+            country: "USA",
+            genre: "Indie & Alternative",
+            bitrate: "160 kbps AAC",
+            url: "https://kexp.streamguys1.com/kexp160.aac",
+            website: "https://www.kexp.org/",
+            note: "Indie rock, alternative and live sessions"
+        },
+        {
+            id: 15,
+            name: "BBC Radio 6 Music",
+            country: "UK",
+            genre: "Indie & Alternative",
+            bitrate: "Web player",
+            website: "https://www.bbc.co.uk/sounds/play/live:bbc_6music",
+            note: "British alternative, indie, post-punk and new releases; BBC stream format may require its player"
+        },
+        {
+            id: 16,
+            name: "FluxFM",
+            country: "Germany",
+            genre: "Indie & Alternative",
+            bitrate: "MP3 live",
+            url: "https://channels.fluxfm.de/FluxFM/externalembedflxhp/stream.mp3",
+            website: "https://www.fluxfm.de/",
+            note: "Indie, alternative rock and new European artists"
+        },
+        {
+            id: 17,
+            name: "ByteFM",
+            country: "Germany",
+            genre: "Indie & Alternative",
+            bitrate: "Web player",
+            website: "https://www.byte.fm/",
+            note: "Independent music, discoveries and alternative sounds; direct URL is provided by the station on request"
+        },
+        {
+            id: 18,
+            name: "Radio X",
+            country: "UK",
+            genre: "Indie & Alternative",
+            bitrate: "Web player",
+            website: "https://www.radiox.co.uk/",
+            note: "Indie rock and British alternative"
+        },
+        {
+            id: 19,
+            name: "Pinguin Radio",
+            country: "Netherlands",
+            genre: "Indie & Alternative",
+            bitrate: "192 kbps MP3",
+            url: "https://streams.pinguinradio.com/PinguinRadio192.mp3",
+            website: "https://pinguinradio.com/",
+            note: "Independent alternative, indie rock and new bands"
+        },
+        {
+            id: 20,
+            name: "Triple J",
+            country: "Australia",
+            genre: "Indie & Alternative",
+            bitrate: "Web player",
+            website: "https://www.abc.net.au/triplej",
+            note: "New indie, alternative and emerging artists"
+        },
+        {
+            id: 21,
+            name: "FIP",
+            country: "France",
+            genre: "Indie & Alternative",
+            bitrate: "MP3 live",
+            url: "https://icecast.radiofrance.fr/fip-midfi.mp3?id=openapi",
+            website: "https://www.radiofrance.fr/fip",
+            note: "Eclectic music with indie, alternative, jazz and electronic selections"
+        },
+        {
+            id: 22,
+            name: "Kiosk Radio",
+            country: "Belgium",
+            genre: "Indie & Alternative",
+            bitrate: "Web player",
+            website: "https://kioskradio.com/",
+            note: "Independent underground, experimental and leftfield music"
+        },
+        {
+            id: 23,
+            name: "FM4",
+            country: "Austria",
+            genre: "Indie & Alternative",
+            bitrate: "192 kbps",
+            url: "https://orf-live.ors-shoutcast.at/fm4-q2a",
+            website: "https://fm4.orf.at/",
+            note: "Alternative, indie and contemporary European music"
+        }
+    ];
+
+    const grid = document.getElementById('station-grid');
+    const audio = document.getElementById('audio-player');
+    const mainPlayBtn = document.getElementById('main-play-btn');
+    const currentName = document.getElementById('current-name');
+    const currentMeta = document.getElementById('current-meta');
+    const volumeSlider = document.getElementById('volume-slider');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const searchInput = document.getElementById('station-search');
+    const voiceBtn = document.getElementById('voice-btn');
+    const voiceStatus = document.getElementById('voice-status');
+    const micPermissionHelp = document.getElementById('mic-permission-help');
+
+    let currentStation = null;
+    let isPlaying = false;
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let recognition = null;
+    const FAVORITES_KEY = 'nyxwave-favorites-v1';
+    const LEGACY_FAVORITES_KEY = 'aetherwave-favorites-v1';
+    let favorites = loadFavorites();
+    const unavailableStations = new Set();
+    let userPaused = false;
+    let reconnectTimer = null;
+    let reconnectAttempts = 0;
+    let wasPlayingBeforeDisconnect = false;
+    let corsFallbackAttempted = false;
+
+    /* --- Анимационный бэкграунд в стиле «Радиоволна» (без людей и леса) --- */
+    const canvas = document.getElementById('aurora-canvas');
+    const ctx = canvas.getContext('2d');
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const auroraPalettes = {
+        'all': ['#2ed573', '#22d3ee', '#3b82f6'],
+        'Lo-Fi & Chill': ['#2dd4bf', '#38bdf8', '#a78bfa'],
+        'Jazz': ['#f43f5e', '#f59e0b', '#a855f7'],
+        'Electronic': ['#10b981', '#22d3ee', '#6366f1'],
+        'Synthwave': ['#ec4899', '#e879f9', '#38bdf8'],
+        'Rock & Indie': ['#fb7185', '#4ade80', '#60a5fa'],
+        'Indie & Alternative': ['#4ade80', '#2dd4bf', '#818cf8'],
+        'Reggae & Female Vocals': ['#facc15', '#4ade80', '#fb7185'],
+        'favorites': ['#f59e0b', '#22d3ee', '#a78bfa']
+    };
+
+    let currentColors = auroraPalettes['all'];
+    let stars = [];
+    let rays = [];
+
+    function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean, 16);
+        return {
+            r: (num >> 16) & 255,
+            g: (num >> 8) & 255,
+            b: num & 255
+        };
+    }
+
+    function rgba(hex, alpha) {
+        const { r, g, b } = hexToRgb(hex);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function initAuroraElements() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        stars = Array.from({ length: Math.min(130, Math.floor((w * h) / 11000)) }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h * 0.85,
+            r: Math.random() * 1.3 + 0.35,
+            a: Math.random() * 0.65 + 0.15,
+            twinkleSpeed: Math.random() * 0.002 + 0.0007,
+            phase: Math.random() * Math.PI * 2
+        }));
+
+        // Тонкие расходящиеся световые лучи из нижнего фокуса вверх к кольцам
+        rays = Array.from({ length: 68 }, (_, i) => {
+            const t = i / 67;
+            const spreadAngle = -0.52 + t * 1.04; // веер влево-вправо
+            const paletteIndex = t < 0.38 ? 0 : (t < 0.68 ? 1 : 2);
+            return {
+                angle: spreadAngle,
+                baseAngle: spreadAngle,
+                widthBottom: Math.random() * 2.2 + 0.7,
+                widthTop: Math.random() * 11 + 4,
+                lengthFactor: Math.random() * 0.28 + 0.76,
+                alpha: Math.random() * 0.32 + 0.14,
+                speed: Math.random() * 0.0008 + 0.0004,
+                phase: Math.random() * Math.PI * 2,
+                paletteIndex,
+                hasStreak: Math.random() > 0.45
+            };
+        });
+    }
+
+    function resizeAuroraCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initAuroraElements();
+    }
+
+    function applyAuroraPalette(key) {
+        currentColors = auroraPalettes[key] || auroraPalettes['all'];
+        const root = document.documentElement;
+        root.style.setProperty('--beam-left', currentColors[0]);
+        root.style.setProperty('--beam-mid', currentColors[1]);
+        root.style.setProperty('--beam-right', currentColors[2]);
+    }
+
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+
+    function initAudioVisualizer() {
+        if (audioCtx) {
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return;
+        }
+        try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            audioCtx = new AudioContextClass();
+            const source = audioCtx.createMediaElementSource(audio);
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 128;
+            analyser.smoothingTimeConstant = 0.82;
+            source.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            freqData = new Uint8Array(analyser.frequencyBinCount);
+        } catch (e) {
+            console.warn('Web Audio API fallback mode:', e);
+        }
+    }
+
+    let smoothBoost = 0;
+
+    function renderAuroraScene(timestamp = 0) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const t = prefersReducedMotion ? 0 : timestamp;
+
+        let targetBoost = 0;
+        if (isPlaying && !prefersReducedMotion) {
+            let realSignal = 0;
+            if (analyser && freqData && audio.crossOrigin === 'anonymous') {
+                analyser.getByteFrequencyData(freqData);
+                let sum = 0;
+                const bins = 12;
+                for (let i = 0; i < bins; i++) sum += freqData[i];
+                realSignal = sum / (bins * 255);
+            }
+            if (realSignal > 0.02) {
+                targetBoost = Math.min(1, Math.pow(realSignal, 1.35) * 1.45);
+            } else {
+                targetBoost = 0.24 + 0.16 * Math.sin(t * 0.0022) + 0.09 * Math.sin(t * 0.0049);
+            }
+        }
+        smoothBoost += (targetBoost - smoothBoost) * 0.16;
+        document.documentElement.style.setProperty('--aurora-boost', smoothBoost.toFixed(3));
+
+        // 1. Глубокий ночной фон
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, '#03060c');
+        bgGrad.addColorStop(0.55, '#060d1b');
+        bgGrad.addColorStop(1, '#091528');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Звёздное небо в верхней части
+        for (const s of stars) {
+            const twinkle = prefersReducedMotion
+                ? s.a
+                : s.a * (0.65 + 0.35 * Math.sin(t * s.twinkleSpeed + s.phase));
+            ctx.fillStyle = `rgba(226, 238, 255, ${twinkle.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Точка фокуса лучей снизу по центру (без людей и силуэтов)
+        const originX = w * 0.5 + Math.sin(t * 0.0005) * (w * 0.025);
+        const originY = h * 0.94;
+        const beamReach = h * (0.86 + smoothBoost * 0.12);
+
+        // Мягкое свечение у основания прожектора
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const baseGlow = ctx.createRadialGradient(originX, originY, 4, originX, originY, Math.min(w, h) * 0.34);
+        baseGlow.addColorStop(0, rgba(currentColors[1], 0.52 + smoothBoost * 0.25));
+        baseGlow.addColorStop(0.45, rgba(currentColors[0], 0.22 + smoothBoost * 0.14));
+        baseGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = baseGlow;
+        ctx.fillRect(0, 0, w, h);
+
+        // 3. Расходящиеся вверх тонкие лучи сияния
+        for (const ray of rays) {
+            const sway = prefersReducedMotion ? 0 : Math.sin(t * ray.speed + ray.phase) * 0.035;
+            const angle = ray.angle + sway;
+            const len = beamReach * ray.lengthFactor;
+            const endX = originX + Math.sin(angle) * len;
+            const endY = originY - Math.cos(angle) * len;
+
+            const perpX = Math.cos(angle);
+            const perpY = Math.sin(angle);
+            const halfW1 = ray.widthBottom * 0.5;
+            const halfW2 = (ray.widthTop * (0.9 + smoothBoost * 0.25)) * 0.5;
+
+            const colorHex = currentColors[ray.paletteIndex];
+            const rayAlpha = Math.min(0.85, ray.alpha * (0.85 + smoothBoost * 0.7));
+
+            const grad = ctx.createLinearGradient(originX, originY, endX, endY);
+            grad.addColorStop(0, rgba('#e0f7ff', rayAlpha * 0.95));
+            grad.addColorStop(0.22, rgba(colorHex, rayAlpha));
+            grad.addColorStop(0.75, rgba(colorHex, rayAlpha * 0.35));
+            grad.addColorStop(1, rgba(colorHex, 0));
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(originX - perpX * halfW1, originY - perpY * halfW1);
+            ctx.lineTo(originX + perpX * halfW1, originY + perpY * halfW1);
+            ctx.lineTo(endX + perpX * halfW2, endY + perpY * halfW2);
+            ctx.lineTo(endX - perpX * halfW2, endY - perpY * halfW2);
+            ctx.closePath();
+            ctx.fill();
+
+            // Тонкая яркая нить внутри луча для фактуры как на референсе
+            if (ray.hasStreak) {
+                const streakEndRatio = 0.45 + 0.45 * Math.abs(Math.sin(t * 0.0007 + ray.phase));
+                const sEndX = originX + (endX - originX) * streakEndRatio;
+                const sEndY = originY + (endY - originY) * streakEndRatio;
+                const sGrad = ctx.createLinearGradient(originX, originY, sEndX, sEndY);
+                sGrad.addColorStop(0, rgba('#ffffff', rayAlpha * 0.75));
+                sGrad.addColorStop(0.6, rgba(colorHex, rayAlpha * 0.45));
+                sGrad.addColorStop(1, rgba(colorHex, 0));
+                ctx.strokeStyle = sGrad;
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(originX, originY);
+                ctx.lineTo(sEndX, sEndY);
+                ctx.stroke();
+            }
+        }
+
+        // 4. Концентрические кольца радиоволн в верхней части неба
+        const ringCenterX = w * 0.5 + Math.cos(t * 0.0004) * (w * 0.015);
+        const ringCenterY = h * 0.14;
+        const rxBase = Math.min(w * 0.44, 520);
+        const ryBase = Math.min(h * 0.11, 95);
+        const ringCount = 6;
+
+        for (let i = 0; i < ringCount; i++) {
+            const norm = (i + 1) / ringCount;
+            const pulseOffset = prefersReducedMotion ? 0 : Math.sin(t * 0.0016 - i * 0.75) * 5 * (0.6 + smoothBoost);
+            const rx = rxBase * (0.28 + norm * 0.76) + pulseOffset * 1.4;
+            const ry = ryBase * (0.28 + norm * 0.76) + pulseOffset * 0.35;
+            const ringColor = currentColors[i % currentColors.length];
+            const ringAlpha = (0.44 - norm * 0.22) * (0.85 + smoothBoost * 0.55);
+
+            // Мягкое свечение кольца
+            ctx.strokeStyle = rgba(ringColor, ringAlpha * 0.45);
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.ellipse(ringCenterX, ringCenterY, rx, ry, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Чёткая внутренняя дуга кольца
+            ctx.strokeStyle = rgba('#dbeafe', ringAlpha * 0.9);
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.ellipse(ringCenterX, ringCenterY, rx, ry, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        ctx.restore();
+        requestAnimationFrame(renderAuroraScene);
+    }
+
+    window.addEventListener('resize', resizeAuroraCanvas);
+    resizeAuroraCanvas();
+    requestAnimationFrame(renderAuroraScene);
+    /* ---------------------------------------------------------------------------- */
+
+    const savedVolume = Number(localStorage.getItem('nyxwave-volume-v1') || localStorage.getItem('aetherwave-volume-v1'));
+    if (Number.isFinite(savedVolume) && savedVolume >= 0 && savedVolume <= 1) { audio.volume = savedVolume; volumeSlider.value = String(savedVolume); }
+    else audio.volume = Number(volumeSlider.value);
+
+    function loadFavorites() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || localStorage.getItem(LEGACY_FAVORITES_KEY) || '[]');
+            return new Set(Array.isArray(saved) ? saved : []);
+        } catch (e) {
+            return new Set();
+        }
+    }
+
+    function saveFavorites() {
+        try {
+            localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites]));
+        } catch (e) {
+            currentMeta.textContent = 'Could not save favorites in this browser';
+        }
+    }
+
+    function setFilter(filter) {
+        activeFilter = filter;
+        filterBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.genre === filter));
+        if (!isPlaying) applyAuroraPalette(filter);
+        renderStations();
+    }
+
+    function renderStations() {
+        grid.innerHTML = '';
+        let filtered = stations;
+        if (activeFilter === 'favorites') {
+            filtered = stations.filter(s => favorites.has(s.id));
+        } else if (activeFilter !== 'all') {
+            filtered = stations.filter(s => s.genre === activeFilter);
+        }
+
+        if (searchQuery) { const q = searchQuery.toLocaleLowerCase(); filtered = filtered.filter(s => [s.name, s.country, s.genre, s.note || ''].join(' ').toLocaleLowerCase().includes(q)); }
+
+        if (!filtered.length) {
+            grid.innerHTML = '<p class="station-genre">No favorite stations yet. Tap ☆ on any station to save it here.</p>';
+            return;
+        }
+
+        filtered.forEach(station => {
+            const card = document.createElement('div');
+            card.className = `station-card ${currentStation && currentStation.id === station.id && isPlaying ? 'playing' : ''}`;
+            card.dataset.genre = station.genre;
+            const isFavorite = favorites.has(station.id);
+            card.innerHTML = `
+                <div class="card-header">
+                    <span class="country-tag">${station.country}</span>
+                    <div style="display:flex;align-items:center;gap:.65rem">
+                        <span class="bitrate">${station.bitrate}</span>
+                        <button class="favorite-btn" type="button" aria-label="${isFavorite ? 'Remove from' : 'Add to'} favorites" title="${isFavorite ? 'Remove from favorites' : 'Add to favorites'}">${isFavorite ? '★' : '☆'}</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="station-title">${station.name}</div>
+                    <div class="genre-chip">${station.genre}</div>
+                    ${station.note ? `<div class="station-genre" style="margin-top:0.45rem">${station.note}</div>` : ''}
+                    ${station.url ? '<div class="station-genre" style="margin-top:.55rem;color:#3fb950">● In-page stream available</div>' : '<div class="station-genre" style="margin-top:.55rem;color:var(--text-muted)">Web player only — direct stream not confirmed</div>'}
+                    ${station.website ? `<a class="station-link" href="${station.website}" target="_blank" rel="noopener noreferrer">Open station website ↗</a>` : ''}
+                </div>
+            `;
+            card.querySelector('.favorite-btn').addEventListener('click', (event) => {
+                event.stopPropagation();
+                toggleFavorite(station);
+            });
+            const siteLink = card.querySelector('.station-link');
+            if (siteLink) siteLink.addEventListener('click', event => event.stopPropagation());
+            card.addEventListener('click', () => playStation(station));
+            grid.appendChild(card);
+        });
+    }
+
+    function visibleStations() {
+        let list = activeFilter === 'favorites' ? stations.filter(s => favorites.has(s.id)) :
+            activeFilter === 'all' ? stations : stations.filter(s => s.genre === activeFilter);
+        if (searchQuery) { const q = searchQuery.toLocaleLowerCase(); list = list.filter(s => [s.name, s.country, s.genre, s.note || ''].join(' ').toLocaleLowerCase().includes(q)); }
+        return list.filter(s => Boolean(s.url) && !unavailableStations.has(s.id));
+    }
+
+    function changeStation(direction) {
+        const list = visibleStations();
+        if (!list.length) { currentMeta.textContent = 'В этом фильтре пока нет доступных прямых потоков.'; return; }
+        let index = list.findIndex(s => currentStation && s.id === currentStation.id);
+        index = index < 0 ? (direction > 0 ? -1 : 0) : index;
+        const next = list[(index + direction + list.length) % list.length];
+        playStation(next);
+    }
+
+    function changeGenre() {
+        const genres = ['all', 'Lo-Fi & Chill', 'Jazz', 'Electronic', 'Synthwave', 'Rock & Indie', 'Indie & Alternative', 'Reggae & Female Vocals', 'favorites'];
+        const i = genres.indexOf(activeFilter);
+        setFilter(genres[(i + 1) % genres.length]);
+        const label = genres[(i + 1) % genres.length] === 'all' ? 'All stations' : genres[(i + 1) % genres.length];
+        voiceStatus.textContent = 'Genre: ' + label;
+    }
+
+    function adjustVolume(delta) {
+        audio.volume = Math.max(0, Math.min(1, audio.volume + delta));
+        volumeSlider.value = String(audio.volume);
+        try { localStorage.setItem('nyxwave-volume-v1', String(audio.volume)); } catch (e) {}
+        voiceStatus.textContent = 'Volume: ' + Math.round(audio.volume * 100) + '%';
+    }
+
+    function toggleFavorite(station) {
+        if (favorites.has(station.id)) favorites.delete(station.id);
+        else favorites.add(station.id);
+        saveFavorites();
+        renderStations();
+    }
+
+    function startStreamWithFallback(station) {
+        corsFallbackAttempted = false;
+        audio.crossOrigin = 'anonymous';
+        audio.src = station.url;
+        initAudioVisualizer();
+
+        audio.play().then(() => {
+            isPlaying = true;
+            applyAuroraPalette(station.genre);
+            updateUI();
+        }).catch(err => {
+            if (!corsFallbackAttempted && audio.crossOrigin === 'anonymous') {
+                corsFallbackAttempted = true;
+                audio.removeAttribute('crossorigin');
+                audio.src = station.url;
+                audio.load();
+                audio.play().then(() => {
+                    isPlaying = true;
+                    applyAuroraPalette(station.genre);
+                    updateUI();
+                }).catch(fallbackErr => {
+                    isPlaying = false;
+                    updateUI();
+                    currentMeta.textContent = 'Не удалось запустить поток. Проверь интернет или попробуй другую станцию.';
+                    console.error('Stream playback error:', fallbackErr);
+                });
+                return;
+            }
+            isPlaying = false;
+            updateUI();
+            currentMeta.textContent = 'Не удалось запустить поток. Проверь интернет или попробуй другую станцию.';
+            console.error('Stream playback error:', err);
+        });
+    }
+
+    function playStation(station) {
+        if (!station.url) {
+            currentMeta.textContent = 'У этой станции пока нет проверенного прямого потока. Она не участвует в переключении станций.';
+            return;
+        }
+        if (unavailableStations.has(station.id)) {
+            currentMeta.textContent = 'Поток этой станции сейчас недоступен. Выбери другую станцию.';
+            return;
+        }
+        if (currentStation && currentStation.id === station.id) {
+            togglePlay();
+            return;
+        }
+        currentStation = station;
+        userPaused = false;
+        reconnectAttempts = 0;
+        clearTimeout(reconnectTimer);
+        isPlaying = false;
+        applyAuroraPalette(station.genre);
+        currentMeta.textContent = 'Подключение к потоку…';
+        startStreamWithFallback(station);
+        updateUI();
+    }
+
+    function togglePlay() {
+        if (!currentStation || !currentStation.url) return;
+        if (isPlaying || (!audio.paused && !userPaused)) {
+            userPaused = true;
+            clearTimeout(reconnectTimer);
+            audio.pause();
+            isPlaying = false;
+            updateUI();
+        } else {
+            userPaused = false;
+            initAudioVisualizer();
+            audio.play().then(() => {
+                isPlaying = true;
+                reconnectAttempts = 0;
+                applyAuroraPalette(currentStation.genre);
+                updateUI();
+            }).catch(err => {
+                currentMeta.textContent = 'Playback failed. Try another station or open its official page.';
+                console.error(err);
+            });
+        }
+    }
+
+    function updateUI() {
+        mainPlayBtn.textContent = isPlaying ? '⏸' : '▶';
+        if (currentStation) {
+            currentName.textContent = currentStation.name;
+            if (currentStation.url) currentMeta.textContent = `${currentStation.country} • ${currentStation.genre} (${isPlaying ? 'Playing' : 'Paused'})`;
+            else currentMeta.textContent = `${currentStation.country} • ${currentStation.genre} (official web player only)`;
+        }
+        renderStations();
+    }
+
+    mainPlayBtn.addEventListener('click', togglePlay);
+    volumeSlider.addEventListener('input', (e) => {
+        audio.volume = Number(e.target.value);
+        try { localStorage.setItem('nyxwave-volume-v1', String(audio.volume)); } catch (e) {}
+    });
+    document.getElementById('next-station').addEventListener('click', () => changeStation(1));
+    document.getElementById('prev-station').addEventListener('click', () => changeStation(-1));
+    document.getElementById('volume-up').addEventListener('click', () => adjustVolume(.1));
+    document.getElementById('volume-down').addEventListener('click', () => adjustVolume(-.1));
+    searchInput.addEventListener('input', () => { searchQuery = searchInput.value.trim(); renderStations(); });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let voiceState = 'idle';
+    let lastVoiceError = '';
+
+    function setVoiceState(state, message, error = false) {
+        voiceState = state;
+        voiceBtn.classList.toggle('listening', state === 'listening');
+        voiceBtn.classList.toggle('starting', state === 'starting');
+        voiceBtn.classList.toggle('error', error);
+        voiceBtn.textContent = state === 'listening' ? '🔴' : state === 'starting' ? '…' : '🎙';
+        voiceBtn.setAttribute('aria-pressed', state === 'listening' ? 'true' : 'false');
+        voiceBtn.title = state === 'listening' ? 'Остановить прослушивание' : 'Включить голосовое управление';
+        if (message) voiceStatus.textContent = message;
+    }
+
+    function speechErrorMessage(code) {
+        const messages = {
+            'not-allowed': 'Нет доступа к микрофону. Ниже показано, как разрешить его для Nyx Wave.',
+            'service-not-allowed': 'Сервис распознавания речи недоступен в этом браузере или регионе.',
+            'network': 'Сервис распознавания не смог подключиться к сети. Проверь интернет и попробуй снова.',
+            'no-speech': 'Речь не услышана. Нажми микрофон и произнеси команду ещё раз.',
+            'audio-capture': 'Микрофон не найден или занят другим приложением.',
+            'aborted': 'Прослушивание остановлено.',
+            'language-not-supported': 'Распознавание русского языка не поддерживается.'
+        };
+        return messages[code] || ('Ошибка распознавания: ' + code + '. Проверь микрофон и разрешения браузера.');
+    }
+
+    function startVoiceRecognition() {
+        if (!SpeechRecognition) {
+            setVoiceState('unsupported', 'Голосовое распознавание не поддерживается. Открой Nyx Wave в актуальном Chrome или Edge.', true);
+            voiceBtn.disabled = true;
+            return;
+        }
+        if (voiceState === 'listening' || voiceState === 'starting') {
+            try { if (recognition) recognition.stop(); } catch (e) {}
+            setVoiceState('idle', 'Микрофон выключен.');
+            return;
+        }
+
+        try {
+            lastVoiceError = '';
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ru-RU';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            setVoiceState('starting', 'Запрашиваю доступ к микрофону…');
+
+            recognition.onstart = () => {
+                micPermissionHelp.hidden = true;
+                micPermissionHelp.open = false;
+                setVoiceState('listening', 'Микрофон активен — слушаю команду…');
+            };
+            recognition.onresult = (event) => {
+                const transcript = event.results?.[0]?.[0]?.transcript;
+                if (transcript) handleVoiceCommand(transcript.toLocaleLowerCase('ru-RU'));
+            };
+            recognition.onerror = (event) => {
+                lastVoiceError = speechErrorMessage(event.error);
+                setVoiceState('idle', lastVoiceError, true);
+                if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                    micPermissionHelp.hidden = false;
+                    micPermissionHelp.open = true;
+                }
+            };
+            recognition.onend = () => {
+                if (voiceState !== 'unsupported') {
+                    if (lastVoiceError) setVoiceState('idle', lastVoiceError, true);
+                    else setVoiceState('idle', voiceStatus.textContent.includes('Команда:') ? voiceStatus.textContent : 'Микрофон выключен · Нажми 🎙 для новой команды');
+                }
+                recognition = null;
+            };
+            recognition.start();
+        } catch (error) {
+            const msg = error && error.name === 'InvalidStateError'
+                ? 'Предыдущий сеанс микрофона ещё завершается. Подожди секунду и нажми снова.'
+                : 'Не удалось запустить микрофон: ' + (error.message || error.name || 'неизвестная ошибка');
+            setVoiceState('idle', msg, true);
+            recognition = null;
+        }
+    }
+
+    voiceBtn.addEventListener('click', startVoiceRecognition);
+
+    function handleVoiceCommand(raw) {
+        const t = raw.replace(/[.,!?]/g, '').trim();
+        voiceStatus.textContent = 'Команда: «' + raw + '»';
+        if (/^(стоп|пауза|останови|выключи звук)$/.test(t)) { if (currentStation) { userPaused = true; clearTimeout(reconnectTimer); audio.pause(); isPlaying = false; updateUI(); } return; }
+        if (/^(играй|продолжи|возобнови|воспроизведение)$/.test(t)) { if (!isPlaying) togglePlay(); return; }
+        if (/(громче|увеличь громкость|прибавь звук)/.test(t)) { adjustVolume(.1); return; }
+        if (/(тише|уменьши громкость|убавь звук)/.test(t)) { adjustVolume(-.1); return; }
+        if (/(следующая станция|следующую станцию|дальше|следующая радиостанция)/.test(t)) { changeStation(1); return; }
+        if (/(предыдущая станция|предыдущую станцию)/.test(t)) { changeStation(-1); return; }
+        if (/(следующий жанр|другой жанр|переключи жанр)/.test(t)) { changeGenre(); return; }
+        if (/(избранное|любимые станции)/.test(t)) { setFilter('favorites'); return; }
+        const genreMap = [
+            [/инди|indie|альтернатив/, 'Indie & Alternative'],
+            [/регги|reggae/, 'Reggae & Female Vocals'],
+            [/джаз|jazz/, 'Jazz'],
+            [/электрон|electronic/, 'Electronic'],
+            [/синтвейв|synthwave/, 'Synthwave'],
+            [/чилл|лоу фай|lo fi/, 'Lo-Fi & Chill'],
+            [/рок|rock/, 'Rock & Indie']
+        ];
+        const match = genreMap.find(([pattern]) => pattern.test(t));
+        if (match) { setFilter(match[1]); return; }
+        const station = stations.find(s => s.name.toLocaleLowerCase().includes(t) || t.includes(s.name.toLocaleLowerCase()));
+        if (station) { playStation(station); return; }
+        voiceStatus.textContent = 'Команда не распознана: «' + raw + '». Попробуй «следующая станция» или «инди».';
+    }
+
+    function scheduleReconnect(reason) {
+        if (!currentStation || !currentStation.url || userPaused || !navigator.onLine) return;
+        if (reconnectAttempts >= 5) {
+            unavailableStations.add(currentStation.id);
+            isPlaying = false;
+            updateUI();
+            currentMeta.textContent = 'Не удалось восстановить поток после нескольких попыток. Станция временно исключена из переключения.';
+            return;
+        }
+        clearTimeout(reconnectTimer);
+        const delay = Math.min(30000, 1500 * Math.pow(2, reconnectAttempts));
+        reconnectAttempts += 1;
+        isPlaying = false;
+        updateUI();
+        currentMeta.textContent = `${reason} Повторное подключение через ${Math.round(delay / 1000)} с…`;
+        reconnectTimer = setTimeout(() => {
+            if (!navigator.onLine || userPaused || !currentStation) return;
+            const keep = currentStation;
+            audio.src = keep.url;
+            audio.load();
+            audio.play().then(() => {
+                reconnectAttempts = 0;
+                isPlaying = true;
+                currentMeta.textContent = `${keep.country} • ${keep.genre} (Playing)`;
+                updateUI();
+            }).catch(() => scheduleReconnect('Не удалось восстановить поток.'));
+        }, delay);
+    }
+
+    window.addEventListener('offline', () => {
+        wasPlayingBeforeDisconnect = isPlaying && !userPaused;
+        if (wasPlayingBeforeDisconnect) {
+            isPlaying = false;
+            updateUI();
+            currentMeta.textContent = 'Нет подключения к интернету. Ожидаю восстановление…';
+        }
+    });
+    window.addEventListener('online', () => {
+        if (currentStation && currentStation.url && !userPaused && (wasPlayingBeforeDisconnect || !isPlaying)) {
+            wasPlayingBeforeDisconnect = false;
+            reconnectAttempts = 0;
+            scheduleReconnect('Интернет восстановлен.');
+        }
+    });
+    audio.addEventListener('waiting', () => {
+        if (isPlaying && !userPaused) currentMeta.textContent = 'Буферизация потока…';
+    });
+    audio.addEventListener('stalled', () => {
+        if (!userPaused && currentStation) scheduleReconnect('Поток прервался.');
+    });
+    audio.addEventListener('error', () => {
+        if (!currentStation || userPaused) return;
+        if (!corsFallbackAttempted && audio.crossOrigin === 'anonymous') {
+            corsFallbackAttempted = true;
+            audio.removeAttribute('crossorigin');
+            audio.src = currentStation.url;
+            audio.load();
+            audio.play().then(() => {
+                isPlaying = true;
+                applyAuroraPalette(currentStation.genre);
+                updateUI();
+            }).catch(() => scheduleReconnect('Сетевая ошибка потока.'));
+            return;
+        }
+        if (!navigator.onLine) {
+            currentMeta.textContent = 'Нет интернета. Воспроизведение возобновится после подключения.';
+            return;
+        }
+        const mediaCode = audio.error ? audio.error.code : 0;
+        if (mediaCode === 2 || mediaCode === 0) {
+            scheduleReconnect('Сетевая ошибка потока.');
+            return;
+        }
+        unavailableStations.add(currentStation.id);
+        isPlaying = false;
+        updateUI();
+        currentMeta.textContent = 'Формат потока не поддерживается браузером. Станция исключена из переключения.';
+    });
+    audio.addEventListener('ended', () => { if (!userPaused) scheduleReconnect('Поток завершился.'); });
+    audio.addEventListener('pause', () => { if (isPlaying) { isPlaying = false; updateUI(); } });
+    audio.addEventListener('playing', () => { clearTimeout(reconnectTimer); reconnectAttempts = 0; isPlaying = true; updateUI(); });
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => setFilter(btn.dataset.genre));
+    });
+
+    // Начальная палитра и рендер
+    applyAuroraPalette(activeFilter);
+    renderStations();
+</script>
+</body>
+</html>
