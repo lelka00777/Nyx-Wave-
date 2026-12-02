@@ -21,6 +21,9 @@
             --genre-rock: #fb7185;
             --genre-indie: #4ade80;
             --genre-reggae: #facc15;
+            --genre-blues: #60a5fa;
+            --genre-country: #d6a56d;
+            --genre-celtic: #4ade80;
 
             /* Цвета лучей сияния */
             --beam-left: #2ed573;
@@ -136,6 +139,10 @@
         .filter-btn[data-genre="Rock & Indie"] { --genre-color:var(--genre-rock); }
         .filter-btn[data-genre="Indie & Alternative"] { --genre-color:var(--genre-indie); }
         .filter-btn[data-genre="Reggae & Female Vocals"] { --genre-color:var(--genre-reggae); }
+        .filter-btn[data-genre="Blues"] { --genre-color:var(--genre-blues); }
+        .filter-btn[data-genre="Country"] { --genre-color:var(--genre-country); }
+        .filter-btn[data-genre="Celtic & Irish"] { --genre-color:var(--genre-celtic); }
+        .filter-btn[data-genre="Radio Hermitage"] { --genre-color:#d8b4fe; }
         .filter-btn[data-genre="favorites"] { --genre-color:#f0b45a; }
         .filter-btn[data-genre]:not(.active) { color:var(--genre-color, var(--text-muted)); border-color:color-mix(in srgb, var(--genre-color, var(--border)) 32%, var(--border)); }
         .genre-chip { display:inline-flex; width:fit-content; margin-top:.45rem; padding:.16rem .48rem; border-radius:5px; font-size:.72rem; font-weight:700; letter-spacing:.02em; color:var(--genre-color); background:color-mix(in srgb, var(--genre-color) 13%, transparent); border:1px solid color-mix(in srgb, var(--genre-color) 35%, transparent); }
@@ -146,6 +153,10 @@
         .station-card[data-genre="Rock & Indie"] { --genre-color:var(--genre-rock); }
         .station-card[data-genre="Indie & Alternative"] { --genre-color:var(--genre-indie); }
         .station-card[data-genre="Reggae & Female Vocals"] { --genre-color:var(--genre-reggae); }
+        .station-card[data-genre="Blues"] { --genre-color:var(--genre-blues); }
+        .station-card[data-genre="Country"] { --genre-color:var(--genre-country); }
+        .station-card[data-genre="Celtic & Irish"] { --genre-color:var(--genre-celtic); }
+        .station-card[data-genre="Radio Hermitage"] { --genre-color:#d8b4fe; }
 
         .toolbar { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; margin-bottom:1.25rem; }
         .search-input { flex:1; min-width:220px; background:var(--card); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:.7rem .9rem; font-size:.95rem; }
@@ -365,6 +376,10 @@
         <button class="filter-btn" data-genre="Rock & Indie">Rock & Indie</button>
         <button class="filter-btn" data-genre="Indie & Alternative">Indie & Alternative</button>
         <button class="filter-btn" data-genre="Reggae & Female Vocals">Reggae & Female Vocals</button>
+        <button class="filter-btn" data-genre="Blues">Blues</button>
+        <button class="filter-btn" data-genre="Country">Country</button>
+        <button class="filter-btn" data-genre="Celtic & Irish">Celtic & Irish</button>
+        <button class="filter-btn" data-genre="Radio Hermitage">Радио Эрмитаж</button>
         <button class="filter-btn" data-genre="favorites">★ Favorites</button>
     </div>
     <div class="toolbar">
@@ -614,6 +629,449 @@
             url: "https://orf-live.ors-shoutcast.at/fm4-q2a",
             website: "https://fm4.orf.at/",
             note: "Alternative, indie and contemporary European music"
+        },
+        {
+            id: 24,
+            name: "Jazz24",
+            country: "USA",
+            genre: "Jazz",
+            bitrate: "128 kbps MP3",
+            url: "https://knkx-live-a.edge.audiocdn.com/6285_128k",
+            website: "https://www.jazz24.org/",
+            note: "Классический и современный джаз 24/7 из Сиэтла"
+        },
+        {
+            id: 25,
+            name: "WBGO Jazz",
+            country: "USA",
+            genre: "Jazz",
+            bitrate: "128 kbps MP3",
+            url: "https://ais-sa8.cdnstream1.com/3629_128.mp3",
+            website: "https://www.wbgo.org/",
+            note: "Одна из известных джазовых радиостанций Нью-Йорка и Нью-Джерси"
+        },
+        {
+            id: 26,
+            name: "Jazz FM",
+            country: "UK",
+            genre: "Jazz",
+            bitrate: "128 kbps AAC",
+            url: "https://stream-al.planetradio.co.uk/jazzhigh.aac",
+            website: "https://jazzfm.com/",
+            note: "Джаз, стандарты, блюз и соул"
+        },
+        {
+            id: 27,
+            name: "BluesMusicFan Radio",
+            country: "USA",
+            genre: "Blues",
+            bitrate: "Live stream",
+            url: "https://orbit.citrus3.com:8052/stream",
+            website: "https://bluesmusicfanradio.com/",
+            note: "Независимая станция: roots blues, contemporary blues и blues-rock"
+        },
+        {
+            id: 28,
+            name: "Jazz Radio Blues",
+            country: "France",
+            genre: "Blues",
+            bitrate: "128 kbps AAC",
+            url: "https://jazzblues.ice.infomaniak.ch/jazzblues-high.aac",
+            website: "https://www.jazzradio.fr/radio/webradio/3/blues",
+            note: "Французская подборка классического и современного блюза"
+        },
+        {
+            id: 29,
+            name: "181.FM True Blues",
+            country: "USA",
+            genre: "Blues",
+            bitrate: "128 kbps MP3",
+            url: "https://listen.181fm.com/181-blues_128k.mp3",
+            website: "https://www.181.fm/links",
+            note: "Блюзовая программа интернет-сети 181.FM"
+        },
+        {
+            id: 30,
+            name: "WSM 650 AM",
+            country: "USA",
+            genre: "Country",
+            bitrate: "Official web player",
+            website: "https://wsmradio.com/",
+            note: "Легендарная радиостанция Нэшвилла и дом Grand Ole Opry; официальный веб-плеер"
+        },
+        {
+            id: 31,
+            name: "181.FM Highway 181",
+            country: "USA",
+            genre: "Country",
+            bitrate: "128 kbps MP3",
+            url: "https://listen.181fm.com/181-highway_128k.mp3",
+            website: "https://www.181.fm/links",
+            note: "Классическое кантри и традиционное звучание"
+        },
+        {
+            id: 32,
+            name: "Country Radio Switzerland",
+            country: "Switzerland",
+            genre: "Country",
+            bitrate: "Official web player",
+            website: "https://www.countryradio.ch/",
+            note: "Кантри, Americana, bluegrass, rockabilly и southern rock; официальный веб-плеер"
+        },
+        {
+            id: 33,
+            name: "LiveIreland Radio",
+            country: "Ireland",
+            genre: "Celtic & Irish",
+            bitrate: "Official web player",
+            website: "https://liveireland.com/",
+            note: "Ирландская традиционная музыка: джиги, рилы, airs и живые сессии"
+        },
+        {
+            id: 34,
+            name: "Celtic Music Radio",
+            country: "Scotland, UK",
+            genre: "Celtic & Irish",
+            bitrate: "128 kbps MP3",
+            url: "https://ukwesta.streaming.broadcast.radio/celtic",
+            website: "https://www.celticmusicradio.net/",
+            note: "Кельтская, шотландская и народная музыка из Глазго"
+        },
+        {
+            id: 35,
+            name: "Ceol FM",
+            country: "Ireland",
+            genre: "Celtic & Irish",
+            bitrate: "Official web player",
+            website: "https://www.ceol.fm/",
+            note: "Ирландская традиционная музыка 24/7; доступны отдельные потоки fiddle, pipes и songs"
+        },
+        {
+            id: 36,
+            name: "KCSM Jazz 91.1",
+            country: "USA",
+            genre: "Jazz",
+            bitrate: "128 kbps MP3",
+            url: "https://ice7.securenetsystems.net/KCSM",
+            website: "https://www.kcsm.org/",
+            note: "Общественная джазовая станция из района залива Сан-Франциско"
+        },
+        {
+            id: 37,
+            name: "WWOZ New Orleans",
+            country: "USA",
+            genre: "Jazz",
+            bitrate: "128 kbps MP3",
+            url: "https://wwoz-sc.streamguys1.com/wwoz-hi.mp3",
+            website: "https://www.wwoz.org/",
+            note: "Новый Орлеан: джаз, блюз, традиционная музыка и живые выступления"
+        },
+        {
+            id: 38,
+            name: "KJazz 88.1",
+            country: "USA",
+            genre: "Jazz",
+            bitrate: "Official web player",
+            website: "https://www.jazzandblues.org/",
+            note: "Джазовая радиостанция Южной Калифорнии"
+        },
+        {
+            id: 39,
+            name: "KUVO Jazz",
+            country: "USA",
+            genre: "Jazz",
+            bitrate: "128 kbps MP3",
+            url: "https://kuvo-ice.streamguys1.com/kuvo",
+            website: "https://www.kuvo.org/",
+            note: "Джаз, латино-джаз и блюз из Денвера"
+        },
+        {
+            id: 40,
+            name: "WDCB Jazz",
+            country: "USA",
+            genre: "Jazz",
+            bitrate: "128 kbps MP3",
+            url: "https://wdcb-ice.streamguys1.com/wdcb128",
+            website: "https://wdcb.org/",
+            note: "Джазовая и блюзовая общественная станция Чикаго"
+        },
+        {
+            id: 41,
+            name: "FIP Jazz",
+            country: "France",
+            genre: "Jazz",
+            bitrate: "MP3 live",
+            url: "https://icecast.radiofrance.fr/fipjazz-hifi.aac",
+            website: "https://www.radiofrance.fr/fip",
+            note: "Французская кураторская подборка джаза"
+        },
+        {
+            id: 42,
+            name: "NTS Radio — Jazz",
+            country: "UK",
+            genre: "Jazz",
+            bitrate: "Live web player",
+            website: "https://www.nts.live/",
+            note: "Авторские джазовые программы и экспериментальные селекции"
+        },
+        {
+            id: 45,
+            name: "1.FM Blues Radio",
+            country: "Switzerland",
+            genre: "Blues",
+            bitrate: "128 kbps MP3",
+            url: "https://strm112.1.fm/blues_mobile_mp3",
+            website: "https://www.1.fm/",
+            note: "Блюз от классики до современного звучания"
+        },
+        {
+            id: 46,
+            name: "Pinguin Blues",
+            country: "Netherlands",
+            genre: "Blues",
+            bitrate: "Official web player",
+            website: "https://pinguinradio.com/",
+            note: "Нидерландская станция с блюзовыми и roots-подборками"
+        },
+        {
+            id: 47,
+            name: "Blues Radio Greece",
+            country: "Greece",
+            genre: "Blues",
+            bitrate: "Official web player",
+            website: "https://www.bluesradio.gr/",
+            note: "Греческая станция, посвящённая блюзу"
+        },
+        {
+            id: 48,
+            name: "Grolloo Radio",
+            country: "Netherlands",
+            genre: "Blues",
+            bitrate: "Official web player",
+            website: "https://www.grollooradio.nl/",
+            note: "Блюз и roots-музыка из Нидерландов"
+        },
+        {
+            id: 49,
+            name: "Blues & Rock Radio",
+            country: "Canada",
+            genre: "Blues",
+            bitrate: "Official web player",
+            website: "https://bluesrockradio.com/",
+            note: "Блюз-рок и классический блюз"
+        },
+        {
+            id: 50,
+            name: "181.FM Blues",
+            country: "USA",
+            genre: "Blues",
+            bitrate: "Official web player",
+            website: "https://www.181.fm/",
+            note: "Блюзовая подборка сети 181.FM"
+        },
+        {
+            id: 51,
+            name: "The Blues Cove",
+            country: "USA",
+            genre: "Blues",
+            bitrate: "Official web player",
+            website: "https://www.thebluescove.com/",
+            note: "Независимая онлайн-станция с блюзом"
+        },
+        {
+            id: 52,
+            name: "Blues Radio UK",
+            country: "UK",
+            genre: "Blues",
+            bitrate: "Official web player",
+            website: "https://www.bluesradio.co.uk/",
+            note: "Британские блюзовые программы и подборки"
+        },
+        {
+            id: 53,
+            name: "Radio 1.FM — Blues",
+            country: "Switzerland",
+            genre: "Blues",
+            bitrate: "Official web player",
+            website: "https://www.1.fm/",
+            note: "Международный онлайн-поток блюза"
+        },
+        {
+            id: 54,
+            name: ".977 Country",
+            country: "USA",
+            genre: "Country",
+            bitrate: "Official web player",
+            website: "https://977music.com/",
+            note: "Современное кантри и популярные хиты"
+        },
+        {
+            id: 55,
+            name: "1.FM Absolute Country Hits",
+            country: "Switzerland",
+            genre: "Country",
+            bitrate: "Official web player",
+            website: "https://www.1.fm/",
+            note: "Современные кантри-хиты"
+        },
+        {
+            id: 56,
+            name: "1.FM Classic Country",
+            country: "Switzerland",
+            genre: "Country",
+            bitrate: "Official web player",
+            website: "https://www.1.fm/",
+            note: "Классическое кантри"
+        },
+        {
+            id: 57,
+            name: "Country 108",
+            country: "Germany",
+            genre: "Country",
+            bitrate: "Official web player",
+            website: "https://www.country108.com/",
+            note: "Кантри-хиты и современная американская сцена"
+        },
+        {
+            id: 58,
+            name: "181.FM Kickin' Country",
+            country: "USA",
+            genre: "Country",
+            bitrate: "128 kbps MP3",
+            url: "https://listen.181fm.com/181-kickincountry_128k.mp3",
+            website: "https://www.181.fm/",
+            note: "Современное энергичное кантри"
+        },
+        {
+            id: 59,
+            name: "181.FM 80s Country",
+            country: "USA",
+            genre: "Country",
+            bitrate: "128 kbps MP3",
+            url: "https://listen.181fm.com/181-80scountry_128k.mp3",
+            website: "https://www.181.fm/",
+            note: "Кантри-хиты 1980-х"
+        },
+        {
+            id: 60,
+            name: "181.FM 90s Country",
+            country: "USA",
+            genre: "Country",
+            bitrate: "128 kbps MP3",
+            url: "https://listen.181fm.com/181-90scountry_128k.mp3",
+            website: "https://www.181.fm/",
+            note: "Кантри-хиты 1990-х"
+        },
+        {
+            id: 61,
+            name: "Today's Hot Country",
+            country: "USA",
+            genre: "Country",
+            bitrate: "Official web player",
+            website: "https://www.todayshotcountry.com/",
+            note: "Современная кантри-музыка"
+        },
+        {
+            id: 62,
+            name: "Radio Country Live",
+            country: "USA",
+            genre: "Country",
+            bitrate: "Official web player",
+            website: "https://www.radiocountrylive.com/",
+            note: "Американское кантри и новые исполнители"
+        },
+        {
+            id: 63,
+            name: "SomaFM ThistleRadio",
+            country: "USA",
+            genre: "Celtic & Irish",
+            bitrate: "128 kbps MP3",
+            url: "https://ice1.somafm.com/thistle-128-mp3",
+            website: "https://somafm.com/thistle/",
+            note: "Кельтская музыка, традиционные и современные мелодии"
+        },
+        {
+            id: 64,
+            name: "GotRadio Celtic Crossing",
+            country: "USA",
+            genre: "Celtic & Irish",
+            bitrate: "Official web player",
+            website: "https://www.gotradio.com/",
+            note: "Кельтский фолк и ирландские мотивы"
+        },
+        {
+            id: 65,
+            name: "WUMB Celtic Music",
+            country: "USA",
+            genre: "Celtic & Irish",
+            bitrate: "Official web player",
+            website: "https://www.wumb.org/",
+            note: "Кельтские традиции и фолк"
+        },
+        {
+            id: 66,
+            name: "WGBH Celtic Channel",
+            country: "USA",
+            genre: "Celtic & Irish",
+            bitrate: "Official web player",
+            website: "https://www.wgbh.org/",
+            note: "Кельтская и ирландская музыка в подборке общественного радио"
+        },
+        {
+            id: 67,
+            name: "CeltCast",
+            country: "Netherlands",
+            genre: "Celtic & Irish",
+            bitrate: "192 kbps MP3",
+            url: "https://mediaserv38.live-streams.nl:18000/live",
+            website: "https://celtcast.com/",
+            note: "Кельтский фолк и современная кельтская сцена"
+        },
+        {
+            id: 68,
+            name: "Raidió Fáilte",
+            country: "Northern Ireland, UK",
+            genre: "Celtic & Irish",
+            bitrate: "Official web player",
+            website: "https://raidiofailte.com/",
+            note: "Ирландская музыка и передачи на ирландском языке"
+        },
+        {
+            id: 69,
+            name: "Highlander Radio",
+            country: "USA",
+            genre: "Celtic & Irish",
+            bitrate: "Official web player",
+            website: "https://www.highlanderradio.com/",
+            note: "Шотландская и кельтская традиционная музыка"
+        },
+        {
+            id: 70,
+            name: "Irish Pub Radio",
+            country: "Ireland",
+            genre: "Celtic & Irish",
+            bitrate: "Official web player",
+            website: "https://irishpubradio.com/",
+            note: "Ирландские песни, баллады и музыка пабов"
+        },
+        {
+            id: 71,
+            name: "Radio Art — Celtic",
+            country: "Greece",
+            genre: "Celtic & Irish",
+            bitrate: "Official web player",
+            website: "https://www.radioart.com/",
+            note: "Спокойные кельтские мелодии и инструментальная музыка"
+        },
+        {
+            id: 72,
+            name: "Радио Эрмитаж",
+            country: "Russia — Санкт-Петербург",
+            genre: "Radio Hermitage",
+            bitrate: "128 kbps MP3",
+            url: "https://hermitage.hostingradio.ru/hermitage128.mp3",
+            website: "https://www.radiohermitage.ru/",
+            note: "Отдельная станция: джаз, блюз, соул и фанк; 90,1 FM в Санкт-Петербурге"
         }
     ];
 
@@ -658,6 +1116,10 @@
         'Rock & Indie': ['#fb7185', '#4ade80', '#60a5fa'],
         'Indie & Alternative': ['#4ade80', '#2dd4bf', '#818cf8'],
         'Reggae & Female Vocals': ['#facc15', '#4ade80', '#fb7185'],
+        'Blues': ['#2563eb', '#60a5fa', '#93c5fd'],
+        'Country': ['#b7793e', '#d6a56d', '#f4d3a1'],
+        'Celtic & Irish': ['#15803d', '#4ade80', '#a3e635'],
+        'Radio Hermitage': ['#7e22ce', '#c084fc', '#f0abfc'],
         'favorites': ['#f59e0b', '#22d3ee', '#a78bfa']
     };
 
@@ -994,7 +1456,7 @@
     }
 
     function changeGenre() {
-        const genres = ['all', 'Lo-Fi & Chill', 'Jazz', 'Electronic', 'Synthwave', 'Rock & Indie', 'Indie & Alternative', 'Reggae & Female Vocals', 'favorites'];
+        const genres = ['all', 'Lo-Fi & Chill', 'Jazz', 'Blues', 'Country', 'Celtic & Irish', 'Radio Hermitage', 'Electronic', 'Synthwave', 'Rock & Indie', 'Indie & Alternative', 'Reggae & Female Vocals', 'favorites'];
         const i = genres.indexOf(activeFilter);
         setFilter(genres[(i + 1) % genres.length]);
         const label = genres[(i + 1) % genres.length] === 'all' ? 'All stations' : genres[(i + 1) % genres.length];
@@ -1217,6 +1679,10 @@
         const genreMap = [
             [/инди|indie|альтернатив/, 'Indie & Alternative'],
             [/регги|reggae/, 'Reggae & Female Vocals'],
+            [/блюз|blues/, 'Blues'],
+            [/кантри|country/, 'Country'],
+            [/кельт|ирланд|celtic|irish/, 'Celtic & Irish'],
+            [/эрмитаж|hermitage/, 'Radio Hermitage'],
             [/джаз|jazz/, 'Jazz'],
             [/электрон|electronic/, 'Electronic'],
             [/синтвейв|synthwave/, 'Synthwave'],
