@@ -106,6 +106,7 @@
             padding: 2rem 1.5rem;
         }
 
+        .filter-reorder-hint { color:var(--text-muted); font-size:.72rem; margin:-1.35rem 0 1.45rem .15rem; opacity:.78; }
         .filters {
             display: flex;
             gap: 0.75rem;
@@ -121,7 +122,10 @@
             color: var(--text-muted);
             padding: 0.5rem 1rem;
             border-radius: 8px;
-            cursor: pointer;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
             font-size: 0.9rem;
             transition: all 0.2s;
         }
@@ -136,9 +140,8 @@
         .filter-btn[data-genre="Jazz"] { --genre-color:var(--genre-jazz); }
         .filter-btn[data-genre="Electronic"] { --genre-color:var(--genre-electronic); }
         .filter-btn[data-genre="Synthwave"] { --genre-color:var(--genre-synth); }
-        .filter-btn[data-genre="Rock & Indie"] { --genre-color:var(--genre-rock); }
-        .filter-btn[data-genre="Indie & Alternative"] { --genre-color:var(--genre-indie); }
-        .filter-btn[data-genre="Reggae & Female Vocals"] { --genre-color:var(--genre-reggae); }
+        .filter-btn[data-genre="Rock, Indie, Punk & Alternative"] { --genre-color:var(--genre-rock); }
+        .filter-btn[data-genre="Reggae & Dub"] { --genre-color:var(--genre-reggae); }
         .filter-btn[data-genre="Blues"] { --genre-color:var(--genre-blues); }
         .filter-btn[data-genre="Country"] { --genre-color:var(--genre-country); }
         .filter-btn[data-genre="Celtic & Irish"] { --genre-color:var(--genre-celtic); }
@@ -150,9 +153,8 @@
         .station-card[data-genre="Jazz"] { --genre-color:var(--genre-jazz); }
         .station-card[data-genre="Electronic"] { --genre-color:var(--genre-electronic); }
         .station-card[data-genre="Synthwave"] { --genre-color:var(--genre-synth); }
-        .station-card[data-genre="Rock & Indie"] { --genre-color:var(--genre-rock); }
-        .station-card[data-genre="Indie & Alternative"] { --genre-color:var(--genre-indie); }
-        .station-card[data-genre="Reggae & Female Vocals"] { --genre-color:var(--genre-reggae); }
+        .station-card[data-genre="Rock, Indie, Punk & Alternative"] { --genre-color:var(--genre-rock); }
+        .station-card[data-genre="Reggae & Dub"] { --genre-color:var(--genre-reggae); }
         .station-card[data-genre="Blues"] { --genre-color:var(--genre-blues); }
         .station-card[data-genre="Country"] { --genre-color:var(--genre-country); }
         .station-card[data-genre="Celtic & Irish"] { --genre-color:var(--genre-celtic); }
@@ -204,10 +206,40 @@
             border-color: var(--text-muted);
         }
 
-        .station-card.playing {
-            border-color: var(--genre-color, var(--accent));
-            box-shadow: 0 0 22px color-mix(in srgb, var(--genre-color, var(--accent)) 28%, transparent);
+        .station-card.selected {
+            border: 2px solid var(--genre-color, var(--accent));
+            background: color-mix(in srgb, var(--genre-color, var(--accent)) 10%, var(--card));
+            box-shadow: 0 0 0 1px color-mix(in srgb, var(--genre-color, var(--accent)) 35%, transparent),
+                        0 0 26px color-mix(in srgb, var(--genre-color, var(--accent)) 32%, transparent);
+            transform: translateY(-3px);
         }
+        .station-card.playing::after {
+            content: 'NOW PLAYING';
+            position: absolute;
+            right: 1rem;
+            bottom: .7rem;
+            color: var(--genre-color, var(--accent));
+            font-size: .62rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            opacity: .9;
+        }
+        .station-card.select-pop { animation: stationSelect .55s cubic-bezier(.2,.8,.2,1); }
+        @keyframes stationSelect {
+            0% { transform: scale(.975); filter: brightness(1.35); }
+            55% { transform: scale(1.018); }
+            100% { transform: scale(1) translateY(-3px); filter: brightness(1); }
+        }
+        .stream-legend { display:flex; flex-wrap:wrap; gap:.9rem; margin:.1rem 0 1rem; color:var(--text-muted); font-size:.75rem; }
+        .stream-legend span { display:inline-flex; align-items:center; gap:.35rem; }
+        .legend-direct,.legend-site { font-size:1.05rem; line-height:1; }
+        .legend-direct { color:#3fb950; }
+        .legend-site { color:#9aa7b8; }
+        .stream-indicator { display:inline-flex; align-items:center; justify-content:center; width:1.45rem; height:1.45rem; border-radius:50%; font-size:1rem; font-weight:800; border:1px solid currentColor; cursor:help; vertical-align:middle; flex:0 0 auto; }
+        .card-header .stream-indicator { margin:0; }
+        .station-link .stream-indicator { margin-right:.25rem; }
+        .stream-indicator.direct { color:#3fb950; background:rgba(63,185,80,.09); }
+        .stream-indicator.website { color:#9aa7b8; background:rgba(154,167,184,.08); }
 
         .card-header {
             display: flex;
@@ -263,6 +295,38 @@
             text-decoration: none;
         }
         .station-link:hover { text-decoration: underline; }
+        .station-tags { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.35rem; }
+        .station-tags .genre-chip { font-size:.66rem; opacity:.82; }
+
+
+        .timer-panel { position:relative; }
+        .timer-panel > summary { list-style:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border:1px solid var(--border); border-radius:9px; color:var(--text); background:rgba(255,255,255,.04); font-size:1.1rem; }
+        .timer-panel > summary::-webkit-details-marker { display:none; }
+        .timer-panel[open] > summary { border-color:var(--accent); color:var(--accent); }
+        .timer-popover { position:absolute; right:0; bottom:calc(100% + 12px); width:min(340px, calc(100vw - 28px)); padding:1rem; border:1px solid var(--border); border-radius:14px; background:rgba(10,16,29,.97); box-shadow:0 18px 48px rgba(0,0,0,.45); z-index:200; }
+        .timer-popover h4 { margin:0 0 .75rem; font-size:.95rem; }
+        .timer-grid { display:grid; grid-template-columns:1fr 1fr; gap:.65rem; }
+        .timer-field { display:flex; flex-direction:column; gap:.3rem; color:var(--text-muted); font-size:.74rem; }
+        .timer-field select,.timer-field input { width:100%; min-width:0; box-sizing:border-box; color:var(--text); background:#111c30; border:1px solid var(--border); border-radius:7px; padding:.48rem .55rem; }
+        .timer-countdown { margin:.85rem 0 .55rem; text-align:center; font:700 2rem/1.2 monospace; letter-spacing:.04em; color:var(--accent); }
+        .timer-status { min-height:1.2em; text-align:center; color:var(--text-muted); font-size:.75rem; margin-bottom:.75rem; }
+        .timer-actions { display:flex; gap:.5rem; }
+        .timer-actions button { flex:1; border:1px solid var(--border); border-radius:8px; padding:.55rem .6rem; color:var(--text); background:rgba(255,255,255,.06); cursor:pointer; }
+        .timer-actions button.primary { background:var(--accent); color:#07111f; border-color:var(--accent); font-weight:700; }
+        @media (max-width:720px) { .timer-popover { right:-48px; } }
+        .timer-float {
+            position:fixed; top:18px; right:18px; z-index:500;
+            display:none; min-width:118px; padding:.55rem .8rem;
+            border:1px solid var(--accent); border-radius:12px;
+            background:rgba(7,15,29,.94); color:var(--accent);
+            box-shadow:0 8px 28px rgba(0,0,0,.38); backdrop-filter:blur(12px);
+            cursor:grab; user-select:none; touch-action:none;
+        }
+        .timer-float.visible { display:flex; flex-direction:column; align-items:center; gap:.12rem; }
+        .timer-float:active { cursor:grabbing; }
+        .timer-float-label { font:600 .62rem/1.2 system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; opacity:.8; }
+        .timer-float-time { font:700 1.45rem/1.2 monospace; letter-spacing:.04em; }
+        .timer-float-hint { font: .58rem/1.2 system-ui,sans-serif; color:var(--text-muted); }
 
         /* Player Bar */
         .player-bar {
@@ -354,6 +418,11 @@
 <body>
 
 <canvas id="aurora-canvas" aria-hidden="true"></canvas>
+<div class="timer-float" id="timer-float" aria-label="Перемещаемый таймер" title="Перетащите, чтобы переместить">
+    <span class="timer-float-label" id="timer-float-label">Focus</span>
+    <span class="timer-float-time" id="timer-float-time">25:00</span>
+    <span class="timer-float-hint">drag to move</span>
+</div>
 
 <header>
     <div class="logo">
@@ -373,14 +442,18 @@
         <button class="filter-btn" data-genre="Jazz">Jazz</button>
         <button class="filter-btn" data-genre="Electronic">Electronic</button>
         <button class="filter-btn" data-genre="Synthwave">Synthwave</button>
-        <button class="filter-btn" data-genre="Rock & Indie">Rock & Indie</button>
-        <button class="filter-btn" data-genre="Indie & Alternative">Indie & Alternative</button>
-        <button class="filter-btn" data-genre="Reggae & Female Vocals">Reggae & Female Vocals</button>
+        <button class="filter-btn" data-genre="Rock, Indie, Punk & Alternative">Rock, Indie, Punk & Alternative</button>
+        <button class="filter-btn" data-genre="Reggae & Dub">Reggae & Dub</button>
         <button class="filter-btn" data-genre="Blues">Blues</button>
         <button class="filter-btn" data-genre="Country">Country</button>
         <button class="filter-btn" data-genre="Celtic & Irish">Celtic & Irish</button>
-        <button class="filter-btn" data-genre="Radio Hermitage">Радио Эрмитаж</button>
+        <button class="filter-btn" data-genre="Radio Hermitage">Radio Hermitage</button>
         <button class="filter-btn" data-genre="favorites">★ Favorites</button>
+    </div>
+    <p class="filter-reorder-hint">Drag categories to reorder · your order is saved on this device</p>
+    <div class="stream-legend" aria-label="Stream availability legend">
+        <span><b class="legend-direct">♪</b> Plays in Nyx Wave</span>
+        <span><b class="legend-site">↗</b> Official website player</span>
     </div>
     <div class="toolbar">
         <input class="search-input" id="station-search" type="search" placeholder="Search stations, countries or genres…" aria-label="Search stations">
@@ -415,9 +488,48 @@
             <button class="transport-btn" id="next-station" title="Next playable station" aria-label="Next station">⏭</button>
             <button class="transport-btn" id="volume-down" title="Volume down" aria-label="Volume down">−</button>
             <span class="vol-label">VOL</span>
-            <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
+            <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.35" aria-label="Volume">
             <button class="transport-btn" id="volume-up" title="Volume up" aria-label="Volume up">+</button>
             <button class="voice-btn" id="voice-btn" type="button" title="Включить голосовое управление" aria-label="Включить голосовое управление" aria-pressed="false">🎙</button>
+            <details class="timer-panel" id="timer-panel">
+                <summary title="Sleep / Pomodoro timer" aria-label="Open timer">⏱</summary>
+                <div class="timer-popover">
+                    <h4>Radio timer</h4>
+                    <div class="timer-grid">
+                        <label class="timer-field">At the end
+                            <select id="timer-action">
+                                <option value="off">Turn radio off</option>
+                                <option value="on">Turn radio on</option>
+                            </select>
+                        </label>
+                        <label class="timer-field">Duration (min)
+                            <input id="timer-duration" type="number" min="1" max="600" value="25">
+                        </label>
+                        <label class="timer-field">Break (min)
+                            <input id="timer-break" type="number" min="0" max="180" value="5">
+                        </label>
+                        <label class="timer-field">Cycles
+                            <input id="timer-cycles" type="number" min="1" max="20" value="4">
+                        </label>
+                        <label class="timer-field" style="grid-column:1 / -1">Volume when radio turns on
+                            <select id="timer-volume-mode">
+                                <option value="current">Use current volume (minimum 30%)</option>
+                                <option value="custom">Set volume manually</option>
+                            </select>
+                        </label>
+                        <label class="timer-field" id="timer-custom-volume-wrap" style="grid-column:1 / -1;display:none">Manual volume: <span id="timer-custom-volume-label">35%</span>
+                            <input id="timer-custom-volume" type="range" min="0" max="100" step="5" value="35">
+                        </label>
+                    </div>
+                    <div class="timer-countdown" id="timer-countdown">25:00</div>
+                    <div class="timer-status" id="timer-status" aria-live="polite">Ready · Choose your timer settings</div>
+                    <div class="timer-actions">
+                        <button class="primary" id="timer-start">Start</button>
+                        <button id="timer-pause" disabled>Pause</button>
+                        <button id="timer-reset">Reset</button>
+                    </div>
+                </div>
+            </details>
         </div>
     </div>
 </div>
@@ -486,7 +598,7 @@
             id: 8,
             name: "Radio Paradise Main",
             country: "USA",
-            genre: "Rock & Indie",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "192 kbps",
             url: "https://stream.radioparadise.com/mp3-192"
         },
@@ -494,7 +606,7 @@
             id: 9,
             name: "Indie Pop Rocks!",
             country: "USA",
-            genre: "Indie & Alternative",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "128 kbps",
             url: "https://ice1.somafm.com/indiepop-128-mp3"
         },
@@ -502,7 +614,7 @@
             id: 10,
             name: "Rastafari JAMS",
             country: "USA",
-            genre: "Reggae & Female Vocals",
+            genre: "Reggae & Dub",
             bitrate: "Web player",
             website: "https://rastafarijams.vibepreview.com/listen-live",
             note: "Roots reggae; Wednesdays feature Empresses of Reggae"
@@ -511,7 +623,7 @@
             id: 11,
             name: "Koolout Radio",
             country: "USA",
-            genre: "Reggae & Female Vocals",
+            genre: "Reggae & Dub",
             bitrate: "Web player",
             website: "https://kooloutradio.com/",
             note: "Reggae, Soca & Calypso; features female reggae artists"
@@ -520,7 +632,7 @@
             id: 12,
             name: "Reggae on the Radio",
             country: "Caribbean",
-            genre: "Reggae & Female Vocals",
+            genre: "Reggae & Dub",
             bitrate: "Web player",
             website: "https://reggaeontheradio.com/",
             note: "24/7 reggae; includes female-hosted shows and Lovers Rock"
@@ -529,7 +641,7 @@
             id: 13,
             name: "NTS Radio — Channel 1",
             country: "UK",
-            genre: "Indie & Alternative",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "Live stream",
             url: "https://stream-relay-geo.ntslive.net/stream?client=direct",
             website: "https://www.nts.live/",
@@ -539,7 +651,7 @@
             id: 14,
             name: "KEXP",
             country: "USA",
-            genre: "Indie & Alternative",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "160 kbps AAC",
             url: "https://kexp.streamguys1.com/kexp160.aac",
             website: "https://www.kexp.org/",
@@ -549,7 +661,7 @@
             id: 15,
             name: "BBC Radio 6 Music",
             country: "UK",
-            genre: "Indie & Alternative",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "Web player",
             website: "https://www.bbc.co.uk/sounds/play/live:bbc_6music",
             note: "British alternative, indie, post-punk and new releases; BBC stream format may require its player"
@@ -558,7 +670,7 @@
             id: 16,
             name: "FluxFM",
             country: "Germany",
-            genre: "Indie & Alternative",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "MP3 live",
             url: "https://channels.fluxfm.de/FluxFM/externalembedflxhp/stream.mp3",
             website: "https://www.fluxfm.de/",
@@ -568,7 +680,7 @@
             id: 17,
             name: "ByteFM",
             country: "Germany",
-            genre: "Indie & Alternative",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "Web player",
             website: "https://www.byte.fm/",
             note: "Independent music, discoveries and alternative sounds; direct URL is provided by the station on request"
@@ -577,7 +689,7 @@
             id: 18,
             name: "Radio X",
             country: "UK",
-            genre: "Indie & Alternative",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "Web player",
             website: "https://www.radiox.co.uk/",
             note: "Indie rock and British alternative"
@@ -586,7 +698,7 @@
             id: 19,
             name: "Pinguin Radio",
             country: "Netherlands",
-            genre: "Indie & Alternative",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "192 kbps MP3",
             url: "https://streams.pinguinradio.com/PinguinRadio192.mp3",
             website: "https://pinguinradio.com/",
@@ -596,7 +708,7 @@
             id: 20,
             name: "Triple J",
             country: "Australia",
-            genre: "Indie & Alternative",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "Web player",
             website: "https://www.abc.net.au/triplej",
             note: "New indie, alternative and emerging artists"
@@ -605,7 +717,7 @@
             id: 21,
             name: "FIP",
             country: "France",
-            genre: "Indie & Alternative",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "MP3 live",
             url: "https://icecast.radiofrance.fr/fip-midfi.mp3?id=openapi",
             website: "https://www.radiofrance.fr/fip",
@@ -615,7 +727,7 @@
             id: 22,
             name: "Kiosk Radio",
             country: "Belgium",
-            genre: "Indie & Alternative",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "Web player",
             website: "https://kioskradio.com/",
             note: "Independent underground, experimental and leftfield music"
@@ -624,7 +736,7 @@
             id: 23,
             name: "FM4",
             country: "Austria",
-            genre: "Indie & Alternative",
+            genre: "Rock, Indie, Punk & Alternative",
             bitrate: "192 kbps",
             url: "https://orf-live.ors-shoutcast.at/fm4-q2a",
             website: "https://fm4.orf.at/",
@@ -638,7 +750,7 @@
             bitrate: "128 kbps MP3",
             url: "https://knkx-live-a.edge.audiocdn.com/6285_128k",
             website: "https://www.jazz24.org/",
-            note: "Классический и современный джаз 24/7 из Сиэтла"
+            note: "24/7 classic and contemporary jazz from Seattle"
         },
         {
             id: 25,
@@ -648,7 +760,7 @@
             bitrate: "128 kbps MP3",
             url: "https://ais-sa8.cdnstream1.com/3629_128.mp3",
             website: "https://www.wbgo.org/",
-            note: "Одна из известных джазовых радиостанций Нью-Йорка и Нью-Джерси"
+            note: "A respected jazz station serving New York and New Jersey"
         },
         {
             id: 26,
@@ -658,7 +770,7 @@
             bitrate: "128 kbps AAC",
             url: "https://stream-al.planetradio.co.uk/jazzhigh.aac",
             website: "https://jazzfm.com/",
-            note: "Джаз, стандарты, блюз и соул"
+            note: "Jazz standards, blues and soul"
         },
         {
             id: 27,
@@ -668,7 +780,7 @@
             bitrate: "Live stream",
             url: "https://orbit.citrus3.com:8052/stream",
             website: "https://bluesmusicfanradio.com/",
-            note: "Независимая станция: roots blues, contemporary blues и blues-rock"
+            note: "Independent station featuring roots blues, contemporary blues and blues-rock"
         },
         {
             id: 28,
@@ -678,7 +790,7 @@
             bitrate: "128 kbps AAC",
             url: "https://jazzblues.ice.infomaniak.ch/jazzblues-high.aac",
             website: "https://www.jazzradio.fr/radio/webradio/3/blues",
-            note: "Французская подборка классического и современного блюза"
+            note: "French selection of classic and contemporary blues"
         },
         {
             id: 29,
@@ -688,7 +800,7 @@
             bitrate: "128 kbps MP3",
             url: "https://listen.181fm.com/181-blues_128k.mp3",
             website: "https://www.181.fm/links",
-            note: "Блюзовая программа интернет-сети 181.FM"
+            note: "Blues programming from the 181.FM network"
         },
         {
             id: 30,
@@ -697,7 +809,7 @@
             genre: "Country",
             bitrate: "Official web player",
             website: "https://wsmradio.com/",
-            note: "Легендарная радиостанция Нэшвилла и дом Grand Ole Opry; официальный веб-плеер"
+            note: "Legendary Nashville broadcaster and home of the Grand Ole Opry"
         },
         {
             id: 31,
@@ -707,7 +819,7 @@
             bitrate: "128 kbps MP3",
             url: "https://listen.181fm.com/181-highway_128k.mp3",
             website: "https://www.181.fm/links",
-            note: "Классическое кантри и традиционное звучание"
+            note: "Classic country and traditional sounds"
         },
         {
             id: 32,
@@ -716,7 +828,7 @@
             genre: "Country",
             bitrate: "Official web player",
             website: "https://www.countryradio.ch/",
-            note: "Кантри, Americana, bluegrass, rockabilly и southern rock; официальный веб-плеер"
+            note: "Country, Americana, bluegrass, rockabilly and Southern rock"
         },
         {
             id: 33,
@@ -725,7 +837,7 @@
             genre: "Celtic & Irish",
             bitrate: "Official web player",
             website: "https://liveireland.com/",
-            note: "Ирландская традиционная музыка: джиги, рилы, airs и живые сессии"
+            note: "Traditional Irish music: jigs, reels, airs and live sessions"
         },
         {
             id: 34,
@@ -735,7 +847,7 @@
             bitrate: "128 kbps MP3",
             url: "https://ukwesta.streaming.broadcast.radio/celtic",
             website: "https://www.celticmusicradio.net/",
-            note: "Кельтская, шотландская и народная музыка из Глазго"
+            note: "Celtic, Scottish and folk music from Glasgow"
         },
         {
             id: 35,
@@ -744,7 +856,7 @@
             genre: "Celtic & Irish",
             bitrate: "Official web player",
             website: "https://www.ceol.fm/",
-            note: "Ирландская традиционная музыка 24/7; доступны отдельные потоки fiddle, pipes и songs"
+            note: "24/7 traditional Irish music, with dedicated fiddle, pipes and song streams"
         },
         {
             id: 36,
@@ -754,7 +866,7 @@
             bitrate: "128 kbps MP3",
             url: "https://ice7.securenetsystems.net/KCSM",
             website: "https://www.kcsm.org/",
-            note: "Общественная джазовая станция из района залива Сан-Франциско"
+            note: "Community jazz station from the San Francisco Bay Area"
         },
         {
             id: 37,
@@ -764,7 +876,7 @@
             bitrate: "128 kbps MP3",
             url: "https://wwoz-sc.streamguys1.com/wwoz-hi.mp3",
             website: "https://www.wwoz.org/",
-            note: "Новый Орлеан: джаз, блюз, традиционная музыка и живые выступления"
+            note: "New Orleans jazz, blues, traditional music and live performances"
         },
         {
             id: 38,
@@ -773,7 +885,7 @@
             genre: "Jazz",
             bitrate: "Official web player",
             website: "https://www.jazzandblues.org/",
-            note: "Джазовая радиостанция Южной Калифорнии"
+            note: "Jazz broadcaster from Southern California"
         },
         {
             id: 39,
@@ -783,7 +895,7 @@
             bitrate: "128 kbps MP3",
             url: "https://kuvo-ice.streamguys1.com/kuvo",
             website: "https://www.kuvo.org/",
-            note: "Джаз, латино-джаз и блюз из Денвера"
+            note: "Jazz, Latin jazz and blues from Denver"
         },
         {
             id: 40,
@@ -793,7 +905,7 @@
             bitrate: "128 kbps MP3",
             url: "https://wdcb-ice.streamguys1.com/wdcb128",
             website: "https://wdcb.org/",
-            note: "Джазовая и блюзовая общественная станция Чикаго"
+            note: "Chicago community station for jazz and blues"
         },
         {
             id: 41,
@@ -803,7 +915,7 @@
             bitrate: "MP3 live",
             url: "https://icecast.radiofrance.fr/fipjazz-hifi.aac",
             website: "https://www.radiofrance.fr/fip",
-            note: "Французская кураторская подборка джаза"
+            note: "Curated jazz selection from France"
         },
         {
             id: 42,
@@ -812,7 +924,7 @@
             genre: "Jazz",
             bitrate: "Live web player",
             website: "https://www.nts.live/",
-            note: "Авторские джазовые программы и экспериментальные селекции"
+            note: "Independent jazz shows and experimental selections"
         },
         {
             id: 45,
@@ -822,7 +934,7 @@
             bitrate: "128 kbps MP3",
             url: "https://strm112.1.fm/blues_mobile_mp3",
             website: "https://www.1.fm/",
-            note: "Блюз от классики до современного звучания"
+            note: "Blues from classic roots to contemporary sounds"
         },
         {
             id: 46,
@@ -831,7 +943,7 @@
             genre: "Blues",
             bitrate: "Official web player",
             website: "https://pinguinradio.com/",
-            note: "Нидерландская станция с блюзовыми и roots-подборками"
+            note: "Dutch station featuring blues and roots selections"
         },
         {
             id: 47,
@@ -840,7 +952,7 @@
             genre: "Blues",
             bitrate: "Official web player",
             website: "https://www.bluesradio.gr/",
-            note: "Греческая станция, посвящённая блюзу"
+            note: "Greek station dedicated to blues"
         },
         {
             id: 48,
@@ -849,7 +961,7 @@
             genre: "Blues",
             bitrate: "Official web player",
             website: "https://www.grollooradio.nl/",
-            note: "Блюз и roots-музыка из Нидерландов"
+            note: "Blues and roots music from the Netherlands"
         },
         {
             id: 49,
@@ -858,7 +970,7 @@
             genre: "Blues",
             bitrate: "Official web player",
             website: "https://bluesrockradio.com/",
-            note: "Блюз-рок и классический блюз"
+            note: "Blues-rock and classic blues"
         },
         {
             id: 50,
@@ -867,7 +979,7 @@
             genre: "Blues",
             bitrate: "Official web player",
             website: "https://www.181.fm/",
-            note: "Блюзовая подборка сети 181.FM"
+            note: "Blues selection from the 181.FM network"
         },
         {
             id: 51,
@@ -876,7 +988,7 @@
             genre: "Blues",
             bitrate: "Official web player",
             website: "https://www.thebluescove.com/",
-            note: "Независимая онлайн-станция с блюзом"
+            note: "Independent online blues station"
         },
         {
             id: 52,
@@ -885,7 +997,7 @@
             genre: "Blues",
             bitrate: "Official web player",
             website: "https://www.bluesradio.co.uk/",
-            note: "Британские блюзовые программы и подборки"
+            note: "British blues programmes and selections"
         },
         {
             id: 53,
@@ -894,7 +1006,7 @@
             genre: "Blues",
             bitrate: "Official web player",
             website: "https://www.1.fm/",
-            note: "Международный онлайн-поток блюза"
+            note: "International online blues stream"
         },
         {
             id: 54,
@@ -903,7 +1015,7 @@
             genre: "Country",
             bitrate: "Official web player",
             website: "https://977music.com/",
-            note: "Современное кантри и популярные хиты"
+            note: "Contemporary country and popular hits"
         },
         {
             id: 55,
@@ -912,7 +1024,7 @@
             genre: "Country",
             bitrate: "Official web player",
             website: "https://www.1.fm/",
-            note: "Современные кантри-хиты"
+            note: "Contemporary country hits"
         },
         {
             id: 56,
@@ -921,7 +1033,7 @@
             genre: "Country",
             bitrate: "Official web player",
             website: "https://www.1.fm/",
-            note: "Классическое кантри"
+            note: "Classic country"
         },
         {
             id: 57,
@@ -930,7 +1042,7 @@
             genre: "Country",
             bitrate: "Official web player",
             website: "https://www.country108.com/",
-            note: "Кантри-хиты и современная американская сцена"
+            note: "Country hits and today’s American country scene"
         },
         {
             id: 58,
@@ -940,7 +1052,7 @@
             bitrate: "128 kbps MP3",
             url: "https://listen.181fm.com/181-kickincountry_128k.mp3",
             website: "https://www.181.fm/",
-            note: "Современное энергичное кантри"
+            note: "Upbeat contemporary country"
         },
         {
             id: 59,
@@ -950,7 +1062,7 @@
             bitrate: "128 kbps MP3",
             url: "https://listen.181fm.com/181-80scountry_128k.mp3",
             website: "https://www.181.fm/",
-            note: "Кантри-хиты 1980-х"
+            note: "Country hits from the 1980s"
         },
         {
             id: 60,
@@ -960,7 +1072,7 @@
             bitrate: "128 kbps MP3",
             url: "https://listen.181fm.com/181-90scountry_128k.mp3",
             website: "https://www.181.fm/",
-            note: "Кантри-хиты 1990-х"
+            note: "Country hits from the 1990s"
         },
         {
             id: 61,
@@ -969,7 +1081,7 @@
             genre: "Country",
             bitrate: "Official web player",
             website: "https://www.todayshotcountry.com/",
-            note: "Современная кантри-музыка"
+            note: "Contemporary country music"
         },
         {
             id: 62,
@@ -978,7 +1090,7 @@
             genre: "Country",
             bitrate: "Official web player",
             website: "https://www.radiocountrylive.com/",
-            note: "Американское кантри и новые исполнители"
+            note: "American country and emerging artists"
         },
         {
             id: 63,
@@ -988,16 +1100,17 @@
             bitrate: "128 kbps MP3",
             url: "https://ice1.somafm.com/thistle-128-mp3",
             website: "https://somafm.com/thistle/",
-            note: "Кельтская музыка, традиционные и современные мелодии"
+            note: "Celtic music, from traditional tunes to modern melodies"
         },
         {
             id: 64,
             name: "GotRadio Celtic Crossing",
             country: "USA",
             genre: "Celtic & Irish",
-            bitrate: "Official web player",
+            bitrate: "128 kbps MP3",
+            url: "http://gr02.cdnstream.com:8010/;",
             website: "https://www.gotradio.com/",
-            note: "Кельтский фолк и ирландские мотивы"
+            note: "Celtic folk and Irish-inspired music"
         },
         {
             id: 65,
@@ -1006,7 +1119,7 @@
             genre: "Celtic & Irish",
             bitrate: "Official web player",
             website: "https://www.wumb.org/",
-            note: "Кельтские традиции и фолк"
+            note: "Celtic traditions and folk music"
         },
         {
             id: 66,
@@ -1015,7 +1128,7 @@
             genre: "Celtic & Irish",
             bitrate: "Official web player",
             website: "https://www.wgbh.org/",
-            note: "Кельтская и ирландская музыка в подборке общественного радио"
+            note: "Celtic and Irish music from a public radio selection"
         },
         {
             id: 67,
@@ -1025,7 +1138,7 @@
             bitrate: "192 kbps MP3",
             url: "https://mediaserv38.live-streams.nl:18000/live",
             website: "https://celtcast.com/",
-            note: "Кельтский фолк и современная кельтская сцена"
+            note: "Celtic folk and the contemporary Celtic scene"
         },
         {
             id: 68,
@@ -1034,7 +1147,7 @@
             genre: "Celtic & Irish",
             bitrate: "Official web player",
             website: "https://raidiofailte.com/",
-            note: "Ирландская музыка и передачи на ирландском языке"
+            note: "Irish music and Irish-language programmes"
         },
         {
             id: 69,
@@ -1043,7 +1156,7 @@
             genre: "Celtic & Irish",
             bitrate: "Official web player",
             website: "https://www.highlanderradio.com/",
-            note: "Шотландская и кельтская традиционная музыка"
+            note: "Traditional Scottish and Celtic music"
         },
         {
             id: 70,
@@ -1052,7 +1165,7 @@
             genre: "Celtic & Irish",
             bitrate: "Official web player",
             website: "https://irishpubradio.com/",
-            note: "Ирландские песни, баллады и музыка пабов"
+            note: "Irish songs, ballads and pub favourites"
         },
         {
             id: 71,
@@ -1061,17 +1174,130 @@
             genre: "Celtic & Irish",
             bitrate: "Official web player",
             website: "https://www.radioart.com/",
-            note: "Спокойные кельтские мелодии и инструментальная музыка"
+            note: "Relaxing Celtic melodies and instrumental music"
         },
         {
             id: 72,
-            name: "Радио Эрмитаж",
+            name: "Radio Hermitage",
             country: "Russia — Санкт-Петербург",
             genre: "Radio Hermitage",
             bitrate: "128 kbps MP3",
             url: "https://hermitage.hostingradio.ru/hermitage128.mp3",
             website: "https://www.radiohermitage.ru/",
-            note: "Отдельная станция: джаз, блюз, соул и фанк; 90,1 FM в Санкт-Петербурге"
+            note: "Jazz, blues, soul and funk; broadcasting on 90.1 FM in Saint Petersburg"
+        }        ,
+        {
+            id: 73,
+            name: "La Grosse Radio Reggae",
+            country: "France",
+            genre: "Reggae & Dub",
+            bitrate: "192 kbps MP3 · Website",
+            website: "https://www.lagrosseradio.com/reggae/",
+            note: "Roots, dub, dancehall and new-generation reggae selections"
+        },
+        {
+            id: 74,
+            name: "REGGAE CHILL CAFE",
+            country: "Canada",
+            genre: "Reggae & Dub",
+            bitrate: "128 kbps MP3",
+            url: "https://maggie.torontocast.com:8104/stream",
+            website: "https://radiosuitenetwork.torontocast.stream/reggae-chill-cafe/",
+            note: "Chill reggae, roots and dancehall"
+        },
+        {
+            id: 75,
+            name: "King Dub Radio",
+            country: "France",
+            genre: "Reggae & Dub",
+            bitrate: "192 kbps MP3 · Website",
+            website: "https://kingdubfamily.com/",
+            note: "Deep dub, roots reggae and heavyweight steppers"
+        },
+        {
+            id: 76,
+            name: "Alpha Boys School Radio",
+            country: "Jamaica",
+            genre: "Reggae & Dub",
+            bitrate: "56 kbps AAC",
+            url: "https://alphaboys-live.streamguys1.com/alphaboys.aac",
+            website: "https://www.alphaboysschoolradio.com/listen",
+            note: "Ska, rocksteady, reggae, dub and Jamaican musical heritage"
+        },
+        {
+            id: 77,
+            name: "FIP Reggae",
+            country: "France",
+            genre: "Reggae & Dub",
+            bitrate: "Official web player",
+            website: "https://www.radiofrance.fr/fip/radio-reggae",
+            note: "Curated roots, dub and contemporary reggae from Radio France"
+        },
+        {
+            id: 78,
+            name: "1.FM ReggaeTrade Radio",
+            country: "Switzerland",
+            genre: "Reggae & Dub",
+            bitrate: "64 kbps MP3",
+            url: "https://strm112.1.fm/reggae_mobile_mp3",
+            website: "https://www.1.fm/station/reggaetrade",
+            note: "Classic and contemporary reggae around the clock"
+        },
+        {
+            id: 79,
+            name: "SomaFM Heavyweight Reggae",
+            country: "USA",
+            genre: "Reggae & Dub",
+            bitrate: "128 kbps MP3",
+            url: "https://ice5.somafm.com/reggae-128-mp3",
+            website: "https://somafm.com/reggae/",
+            note: "Deep roots, ska and rocksteady classics; listener-supported"
+        },
+        {
+            id: 80,
+            name: "Dr. Dick's Dub Shack",
+            country: "Bermuda",
+            genre: "Reggae & Dub",
+            bitrate: "192 kbps MP3",
+            url: "https://streamer.radio.co/s0635c8b0d/listen",
+            website: "https://drdicksdubshack.com/",
+            note: "Dedicated dub, roots, bass-heavy versions and downtempo selections"
+        },
+        {
+            id: 81,
+            name: "181.FM Reggae Roots",
+            country: "USA",
+            genre: "Reggae & Dub",
+            bitrate: "Official web player",
+            website: "https://www.181.fm/",
+            note: "Roots reggae and Jamaican classics"
+        },
+        {
+            id: 82,
+            name: "Reggae.fr",
+            country: "France",
+            genre: "Reggae & Dub",
+            bitrate: "Official web player",
+            website: "https://www.reggae.fr/popup-radio.php",
+            note: "Roots, dub and the French and international reggae scene"
+        },
+        {
+            id: 83,
+            name: "Irie FM",
+            country: "Jamaica",
+            genre: "Reggae & Dub",
+            bitrate: "Official web player",
+            website: "https://iriefm.net/",
+            note: "Jamaican radio with roots reggae, dancehall and island culture"
+        },
+        {
+            id: 84,
+            name: "24-7 Reggae",
+            country: "United Kingdom",
+            genre: "Reggae & Dub",
+            bitrate: "Official web player",
+            website: "https://www.247reggae.com/",
+            note: "24-hour reggae selection spanning roots and modern sounds"
         }
     ];
 
@@ -1081,13 +1307,15 @@
     const currentName = document.getElementById('current-name');
     const currentMeta = document.getElementById('current-meta');
     const volumeSlider = document.getElementById('volume-slider');
-    const filterBtns = document.querySelectorAll('.filter-btn');
+    let filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
     const searchInput = document.getElementById('station-search');
     const voiceBtn = document.getElementById('voice-btn');
     const voiceStatus = document.getElementById('voice-status');
     const micPermissionHelp = document.getElementById('mic-permission-help');
 
     let currentStation = null;
+    let recentlySelectedStationId = null;
+    let selectionAnimationTimer = null;
     let isPlaying = false;
     let activeFilter = 'all';
     let searchQuery = '';
@@ -1113,9 +1341,8 @@
         'Jazz': ['#f43f5e', '#f59e0b', '#a855f7'],
         'Electronic': ['#10b981', '#22d3ee', '#6366f1'],
         'Synthwave': ['#ec4899', '#e879f9', '#38bdf8'],
-        'Rock & Indie': ['#fb7185', '#4ade80', '#60a5fa'],
-        'Indie & Alternative': ['#4ade80', '#2dd4bf', '#818cf8'],
-        'Reggae & Female Vocals': ['#facc15', '#4ade80', '#fb7185'],
+        'Rock, Indie, Punk & Alternative': ['#fb7185', '#4ade80', '#60a5fa'],
+        'Reggae & Dub': ['#facc15', '#4ade80', '#fb7185'],
         'Blues': ['#2563eb', '#60a5fa', '#93c5fd'],
         'Country': ['#b7793e', '#d6a56d', '#f4d3a1'],
         'Celtic & Irish': ['#15803d', '#4ade80', '#a3e635'],
@@ -1365,7 +1592,7 @@
 
     const savedVolume = Number(localStorage.getItem('nyxwave-volume-v1') || localStorage.getItem('aetherwave-volume-v1'));
     if (Number.isFinite(savedVolume) && savedVolume >= 0 && savedVolume <= 1) { audio.volume = savedVolume; volumeSlider.value = String(savedVolume); }
-    else audio.volume = Number(volumeSlider.value);
+    else { audio.volume = 0.35; volumeSlider.value = '0.35'; }
 
     function loadFavorites() {
         try {
@@ -1409,7 +1636,8 @@
 
         filtered.forEach(station => {
             const card = document.createElement('div');
-            card.className = `station-card ${currentStation && currentStation.id === station.id && isPlaying ? 'playing' : ''}`;
+            const isSelected = Boolean(currentStation && currentStation.id === station.id);
+            card.className = `station-card ${isSelected ? 'selected' : ''} ${isSelected && isPlaying ? 'playing' : ''} ${isSelected && recentlySelectedStationId === station.id ? 'select-pop' : ''}`;
             card.dataset.genre = station.genre;
             const isFavorite = favorites.has(station.id);
             card.innerHTML = `
@@ -1417,15 +1645,16 @@
                     <span class="country-tag">${station.country}</span>
                     <div style="display:flex;align-items:center;gap:.65rem">
                         <span class="bitrate">${station.bitrate}</span>
+                        ${station.url ? '<span class="stream-indicator direct" title="Direct stream — plays inside Nyx Wave" aria-label="Direct stream — plays inside Nyx Wave">♪</span>' : ''}
                         <button class="favorite-btn" type="button" aria-label="${isFavorite ? 'Remove from' : 'Add to'} favorites" title="${isFavorite ? 'Remove from favorites' : 'Add to favorites'}">${isFavorite ? '★' : '☆'}</button>
                     </div>
                 </div>
                 <div>
                     <div class="station-title">${station.name}</div>
                     <div class="genre-chip">${station.genre}</div>
+                    ${station.genre === 'Rock, Indie, Punk & Alternative' ? '<div class="station-tags"><span class="genre-chip">Punk</span><span class="genre-chip">Alternative</span></div>' : ''}
                     ${station.note ? `<div class="station-genre" style="margin-top:0.45rem">${station.note}</div>` : ''}
-                    ${station.url ? '<div class="station-genre" style="margin-top:.55rem;color:#3fb950">● In-page stream available</div>' : '<div class="station-genre" style="margin-top:.55rem;color:var(--text-muted)">Web player only — direct stream not confirmed</div>'}
-                    ${station.website ? `<a class="station-link" href="${station.website}" target="_blank" rel="noopener noreferrer">Open station website ↗</a>` : ''}
+                    ${station.website ? `<a class="station-link" href="${station.website}" target="_blank" rel="noopener noreferrer">${!station.url ? '<span class="stream-indicator website" title="Website player — opens on the station’s official website" aria-label="Website player — opens on the station’s official website">↗</span> ' : ''}Open station website ↗</a>` : (!station.url ? '<span class="stream-indicator website" title="Website player only">↗</span>' : '')}
                 </div>
             `;
             card.querySelector('.favorite-btn').addEventListener('click', (event) => {
@@ -1456,7 +1685,7 @@
     }
 
     function changeGenre() {
-        const genres = ['all', 'Lo-Fi & Chill', 'Jazz', 'Blues', 'Country', 'Celtic & Irish', 'Radio Hermitage', 'Electronic', 'Synthwave', 'Rock & Indie', 'Indie & Alternative', 'Reggae & Female Vocals', 'favorites'];
+        const genres = Array.from(document.querySelectorAll('#filters .filter-btn')).map(btn => btn.dataset.genre);
         const i = genres.indexOf(activeFilter);
         setFilter(genres[(i + 1) % genres.length]);
         const label = genres[(i + 1) % genres.length] === 'all' ? 'All stations' : genres[(i + 1) % genres.length];
@@ -1513,19 +1742,26 @@
     }
 
     function playStation(station) {
-        if (!station.url) {
-            currentMeta.textContent = 'У этой станции пока нет проверенного прямого потока. Она не участвует в переключении станций.';
-            return;
-        }
-        if (unavailableStations.has(station.id)) {
-            currentMeta.textContent = 'Поток этой станции сейчас недоступен. Выбери другую станцию.';
-            return;
-        }
-        if (currentStation && currentStation.id === station.id) {
+        if (currentStation && currentStation.id === station.id && station.url) {
             togglePlay();
             return;
         }
         currentStation = station;
+        recentlySelectedStationId = station.id;
+        clearTimeout(selectionAnimationTimer);
+        selectionAnimationTimer = setTimeout(() => { recentlySelectedStationId = null; }, 650);
+        if (!station.url) {
+            isPlaying = false;
+            updateUI();
+            currentMeta.textContent = 'This station uses its official website player. Select ↗ to open the station website.';
+            return;
+        }
+        if (unavailableStations.has(station.id)) {
+            isPlaying = false;
+            updateUI();
+            currentMeta.textContent = 'This station stream is currently unavailable. Please try another station.';
+            return;
+        }
         userPaused = false;
         reconnectAttempts = 0;
         clearTimeout(reconnectTimer);
@@ -1578,6 +1814,231 @@
     document.getElementById('prev-station').addEventListener('click', () => changeStation(-1));
     document.getElementById('volume-up').addEventListener('click', () => adjustVolume(.1));
     document.getElementById('volume-down').addEventListener('click', () => adjustVolume(-.1));
+
+    // Timer: the selected radio state is applied at focus end; the opposite state is used during breaks.
+    const timerPanel = document.getElementById('timer-panel');
+    const timerAction = document.getElementById('timer-action');
+    const timerDuration = document.getElementById('timer-duration');
+    const timerBreak = document.getElementById('timer-break');
+    const timerCycles = document.getElementById('timer-cycles');
+    const timerVolumeMode = document.getElementById('timer-volume-mode');
+    const timerCustomVolume = document.getElementById('timer-custom-volume');
+    const timerCustomVolumeWrap = document.getElementById('timer-custom-volume-wrap');
+    const timerCustomVolumeLabel = document.getElementById('timer-custom-volume-label');
+    timerVolumeMode.addEventListener('change', () => { timerCustomVolumeWrap.style.display = timerVolumeMode.value === 'custom' ? 'flex' : 'none'; });
+    timerCustomVolume.addEventListener('input', () => { timerCustomVolumeLabel.textContent = timerCustomVolume.value + '%'; });
+    const timerCountdown = document.getElementById('timer-countdown');
+    const timerStatus = document.getElementById('timer-status');
+    const timerStart = document.getElementById('timer-start');
+    const timerPause = document.getElementById('timer-pause');
+    const timerReset = document.getElementById('timer-reset');
+    const timerFloat = document.getElementById('timer-float');
+    const timerFloatTime = document.getElementById('timer-float-time');
+    const timerFloatLabel = document.getElementById('timer-float-label');
+    let timerInterval = null;
+    let timerDeadline = 0;
+    let timerRemaining = 0;
+    let timerPhase = 'idle';
+    let timerCycle = 0;
+    let timerTotalCycles = 0;
+    let timerFocusMs = 25 * 60 * 1000;
+    let timerBreakMs = 5 * 60 * 1000;
+
+    function timerFormat(ms) {
+        const seconds = Math.max(0, Math.ceil(ms / 1000));
+        return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+    }
+    function timerRender() {
+        const formatted = timerFormat(timerRemaining);
+        timerCountdown.textContent = formatted;
+        timerFloatTime.textContent = formatted;
+        timerFloatLabel.textContent = timerPhase === 'break' ? 'Break' : timerPhase === 'paused' ? 'Paused' : 'Focus';
+        timerFloat.classList.toggle('visible', ['focus', 'break', 'paused'].includes(timerPhase));
+        timerPause.disabled = timerPhase === 'idle' || timerPhase === 'done';
+        timerPause.textContent = timerPhase === 'paused' ? 'Resume' : 'Pause';
+        timerStart.disabled = timerPhase === 'running' || timerPhase === 'break';
+        timerStart.textContent = timerPhase === 'paused' ? 'Resume' : 'Start';
+    }
+    function timerApplyAction(action = timerAction.value) {
+        if (action === 'off') {
+            if (currentStation) {
+                userPaused = true;
+                clearTimeout(reconnectTimer);
+                audio.pause();
+                isPlaying = false;
+                updateUI();
+                timerStatus.textContent = 'Radio turned off · Cycle ' + timerCycle + ' of ' + timerTotalCycles;
+            } else {
+                timerStatus.textContent = 'Radio is already off · Cycle ' + timerCycle + ' of ' + timerTotalCycles;
+            }
+        } else {
+            if (currentStation && currentStation.url) {
+                const targetVolume = timerVolumeMode.value === 'custom'
+                    ? Number(timerCustomVolume.value) / 100
+                    : Math.max(0.30, audio.volume);
+                audio.volume = Math.max(0, Math.min(1, targetVolume));
+                volumeSlider.value = String(audio.volume);
+                try { localStorage.setItem('nyxwave-volume-v1', String(audio.volume)); } catch (e) {}
+                userPaused = false;
+                initAudioVisualizer();
+                audio.play().then(() => {
+                    isPlaying = true;
+                    applyAuroraPalette(currentStation.genre);
+                    updateUI();
+                }).catch(() => { timerStatus.textContent = 'Could not turn radio on · Check the selected station'; });
+                timerStatus.textContent = 'Radio turned on · Cycle ' + timerCycle + ' of ' + timerTotalCycles;
+            } else {
+                timerStatus.textContent = 'Select a direct-stream station before the timer turns radio on';
+            }
+        }
+    }
+    function timerInverseAction() {
+        timerApplyAction(timerAction.value === 'on' ? 'off' : 'on');
+    }
+    function timerFinishPhase() {
+        if (timerPhase === 'focus') {
+            timerApplyAction();
+            if (timerCycle >= timerTotalCycles) {
+                timerPhase = 'done';
+                timerRemaining = 0;
+                timerStatus.textContent = 'All cycles completed';
+                clearInterval(timerInterval);
+                timerInterval = null;
+                timerRender();
+                return;
+            }
+            if (timerBreakMs > 0) {
+                timerPhase = 'break';
+                timerRemaining = timerBreakMs;
+                timerDeadline = Date.now() + timerRemaining;
+                timerStatus.textContent = 'Break · Next cycle ' + (timerCycle + 1) + ' of ' + timerTotalCycles;
+            } else {
+                timerBeginFocus();
+                return;
+            }
+        } else if (timerPhase === 'break') {
+            timerInverseAction();
+            timerBeginFocus();
+            return;
+        }
+        timerRender();
+    }
+    function timerBeginFocus() {
+        timerPhase = 'focus';
+        timerCycle += 1;
+        timerRemaining = timerFocusMs;
+        timerDeadline = Date.now() + timerRemaining;
+        timerStatus.textContent = 'Cycle ' + timerCycle + ' of ' + timerTotalCycles + ' · Counting down';
+        timerRender();
+    }
+    function timerTick() {
+        timerRemaining = Math.max(0, timerDeadline - Date.now());
+        if (timerRemaining <= 0) {
+            timerRemaining = 0;
+            timerFinishPhase();
+        } else {
+            timerRender();
+        }
+    }
+    function timerStartRun() {
+        if (timerPhase === 'paused') {
+            timerDeadline = Date.now() + timerRemaining;
+            timerPhase = timerPhaseBeforePause || 'focus';
+        } else if (timerPhase === 'idle' || timerPhase === 'done') {
+            const duration = Math.max(1, Math.min(600, Number(timerDuration.value) || 25));
+            const breakMins = Math.max(0, Math.min(180, Number(timerBreak.value) || 0));
+            timerFocusMs = duration * 60000;
+            timerBreakMs = breakMins * 60000;
+            timerTotalCycles = Math.max(1, Math.min(20, Number(timerCycles.value) || 1));
+            timerCycle = 0;
+            timerBeginFocus();
+        }
+        clearInterval(timerInterval);
+        timerInterval = setInterval(timerTick, 250);
+        timerRender();
+    }
+    let timerPhaseBeforePause = 'focus';
+    timerStart.addEventListener('click', timerStartRun);
+    timerPause.addEventListener('click', () => {
+        if (timerPhase === 'paused') { timerStartRun(); return; }
+        if (timerPhase === 'focus' || timerPhase === 'break') {
+            timerPhaseBeforePause = timerPhase;
+            timerRemaining = Math.max(0, timerDeadline - Date.now());
+            timerPhase = 'paused';
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerStatus.textContent = 'Paused · ' + (timerPhaseBeforePause === 'break' ? 'Break' : 'Cycle ' + timerCycle);
+            timerRender();
+        }
+    });
+    timerReset.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerPhase = 'idle';
+        timerCycle = 0;
+        timerRemaining = Math.max(1, Number(timerDuration.value) || 25) * 60000;
+        timerStatus.textContent = 'Ready · Choose your timer settings';
+        timerRender();
+    });
+    [timerDuration, timerBreak, timerCycles].forEach(input => input.addEventListener('change', () => {
+        if (timerPhase === 'idle' || timerPhase === 'done') {
+            timerRemaining = Math.max(1, Number(timerDuration.value) || 25) * 60000;
+            timerCountdown.textContent = timerFormat(timerRemaining);
+        }
+    }));
+    // Draggable floating countdown; its screen position is persisted locally.
+    const TIMER_POSITION_KEY = 'nyxwave-timer-float-position-v1';
+    function restoreTimerFloatPosition() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(TIMER_POSITION_KEY) || 'null');
+            if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+                const left = Math.max(0, Math.min(window.innerWidth - timerFloat.offsetWidth, saved.left));
+                const top = Math.max(0, Math.min(window.innerHeight - timerFloat.offsetHeight, saved.top));
+                timerFloat.style.left = left + 'px';
+                timerFloat.style.top = top + 'px';
+                timerFloat.style.right = 'auto';
+            }
+        } catch (e) {}
+    }
+    function saveTimerFloatPosition(left, top) {
+        try { localStorage.setItem(TIMER_POSITION_KEY, JSON.stringify({left, top})); } catch (e) {}
+    }
+    timerFloat.addEventListener('pointerdown', (event) => {
+        const rect = timerFloat.getBoundingClientRect();
+        timerFloat.setPointerCapture(event.pointerId);
+        const offsetX = event.clientX - rect.left;
+        const offsetY = event.clientY - rect.top;
+        const move = (e) => {
+            const left = Math.max(0, Math.min(window.innerWidth - timerFloat.offsetWidth, e.clientX - offsetX));
+            const top = Math.max(0, Math.min(window.innerHeight - timerFloat.offsetHeight, e.clientY - offsetY));
+            timerFloat.style.left = left + 'px';
+            timerFloat.style.top = top + 'px';
+            timerFloat.style.right = 'auto';
+        };
+        const finish = () => {
+            const r = timerFloat.getBoundingClientRect();
+            saveTimerFloatPosition(r.left, r.top);
+            timerFloat.removeEventListener('pointermove', move);
+            timerFloat.removeEventListener('pointerup', finish);
+            timerFloat.removeEventListener('pointercancel', finish);
+        };
+        timerFloat.addEventListener('pointermove', move);
+        timerFloat.addEventListener('pointerup', finish);
+        timerFloat.addEventListener('pointercancel', finish);
+    });
+    window.addEventListener('resize', () => {
+        const r = timerFloat.getBoundingClientRect();
+        if (timerFloat.style.left) {
+            const left = Math.max(0, Math.min(window.innerWidth - timerFloat.offsetWidth, r.left));
+            const top = Math.max(0, Math.min(window.innerHeight - timerFloat.offsetHeight, r.top));
+            timerFloat.style.left = left + 'px'; timerFloat.style.top = top + 'px';
+            saveTimerFloatPosition(left, top);
+        }
+    });
+    timerRemaining = 25 * 60000;
+    timerRender();
+    restoreTimerFloatPosition();
+
     searchInput.addEventListener('input', () => { searchQuery = searchInput.value.trim(); renderStations(); });
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1677,8 +2138,8 @@
         if (/(следующий жанр|другой жанр|переключи жанр)/.test(t)) { changeGenre(); return; }
         if (/(избранное|любимые станции)/.test(t)) { setFilter('favorites'); return; }
         const genreMap = [
-            [/инди|indie|альтернатив/, 'Indie & Alternative'],
-            [/регги|reggae/, 'Reggae & Female Vocals'],
+            [/инди|indie|альтернатив/, 'Rock, Indie, Punk & Alternative'],
+            [/регги|reggae|дуб|dub/, 'Reggae & Dub'],
             [/блюз|blues/, 'Blues'],
             [/кантри|country/, 'Country'],
             [/кельт|ирланд|celtic|irish/, 'Celtic & Irish'],
@@ -1687,7 +2148,7 @@
             [/электрон|electronic/, 'Electronic'],
             [/синтвейв|synthwave/, 'Synthwave'],
             [/чилл|лоу фай|lo fi/, 'Lo-Fi & Chill'],
-            [/рок|rock/, 'Rock & Indie']
+            [/рок|rock/, 'Rock, Indie, Punk & Alternative']
         ];
         const match = genreMap.find(([pattern]) => pattern.test(t));
         if (match) { setFilter(match[1]); return; }
@@ -1778,9 +2239,70 @@
     audio.addEventListener('pause', () => { if (isPlaying) { isPlaying = false; updateUI(); } });
     audio.addEventListener('playing', () => { clearTimeout(reconnectTimer); reconnectAttempts = 0; isPlaying = true; updateUI(); });
 
+    // Category order is user-customizable and stored locally on this device.
+    const CATEGORY_ORDER_KEY = 'nyxwave-category-order-v1';
+    const filtersContainer = document.getElementById('filters');
+    function restoreCategoryOrder() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(CATEGORY_ORDER_KEY) || 'null');
+            if (!Array.isArray(saved)) return;
+            const byGenre = new Map(Array.from(filtersContainer.querySelectorAll('.filter-btn')).map(btn => [btn.dataset.genre, btn]));
+            saved.forEach(genre => { const btn = byGenre.get(genre); if (btn) filtersContainer.appendChild(btn); });
+            byGenre.forEach((btn, genre) => { if (!saved.includes(genre)) filtersContainer.appendChild(btn); });
+        } catch (e) {}
+    }
+    function saveCategoryOrder() {
+        try { localStorage.setItem(CATEGORY_ORDER_KEY, JSON.stringify(Array.from(filtersContainer.querySelectorAll('.filter-btn')).map(btn => btn.dataset.genre))); } catch (e) {}
+    }
+    restoreCategoryOrder();
+    filterBtns = Array.from(filtersContainer.querySelectorAll('.filter-btn'));
+    let dragCategory = null;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let categoryDragging = false;
+    let suppressCategoryClickUntil = 0;
     filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => setFilter(btn.dataset.genre));
+        btn.title = 'Drag to reorder · click to filter';
+        btn.addEventListener('click', (event) => {
+            if (Date.now() < suppressCategoryClickUntil) { event.preventDefault(); event.stopPropagation(); return; }
+            setFilter(btn.dataset.genre);
+        });
+        btn.addEventListener('pointerdown', (event) => {
+            if (event.button !== undefined && event.button !== 0) return;
+            dragCategory = btn;
+            dragStartX = event.clientX;
+            dragStartY = event.clientY;
+            categoryDragging = false;
+        });
     });
+    document.addEventListener('pointermove', (event) => {
+        if (!dragCategory) return;
+        const distance = Math.hypot(event.clientX - dragStartX, event.clientY - dragStartY);
+        if (!categoryDragging && distance < 7) return;
+        if (!categoryDragging) {
+            categoryDragging = true;
+            dragCategory.classList.add('dragging');
+            filtersContainer.classList.add('reordering');
+        }
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.filter-btn');
+        if (!target || target === dragCategory || target.parentElement !== filtersContainer) return;
+        const rect = target.getBoundingClientRect();
+        const insertAfter = event.clientX > rect.left + rect.width / 2 || event.clientY > rect.top + rect.height / 2;
+        filtersContainer.insertBefore(dragCategory, insertAfter ? target.nextSibling : target);
+    });
+    function finishCategoryDrag() {
+        if (!dragCategory) return;
+        if (categoryDragging) {
+            saveCategoryOrder();
+            suppressCategoryClickUntil = Date.now() + 350;
+        }
+        dragCategory.classList.remove('dragging');
+        filtersContainer.classList.remove('reordering');
+        dragCategory = null;
+        categoryDragging = false;
+    }
+    document.addEventListener('pointerup', finishCategoryDrag);
+    document.addEventListener('pointercancel', finishCategoryDrag);
 
     // Начальная палитра и рендер
     applyAuroraPalette(activeFilter);
